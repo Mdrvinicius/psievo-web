@@ -1,0 +1,46 @@
+function Login() {
+  return (
+    <div className="flex min-h-svh items-center justify-center bg-appbg">
+      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
+        <h1 className="text-center text-2xl font-bold">
+  <span className="text-azure">Psi</span>
+  <span className="text-muted">Evo</span>
+</h1>
+        <p className="mt-1 text-sm text-muted">Evolução que transforma</p>
+
+        <div className="mt-6">
+          <label className="block text-sm font-medium text-ink">E-mail</label>
+          <input
+            type="email"
+            placeholder="voce@exemplo.com"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+          />
+        </div>
+
+        <div className="mt-4">
+          <label className="block text-sm font-medium text-ink">Senha</label>
+          <input
+            type="password"
+            placeholder="••••••••"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+          />
+        </div>
+
+        <button
+          type="button"
+          className="mt-6 w-full rounded-lg bg-azure py-2 text-sm font-semibold text-white hover:bg-royal"
+        >
+          Entrar
+        </button>
+
+        <p className="mt-4 text-center text-sm text-muted">
+          <a href="#" className="text-azure hover:underline">
+            Esqueci minha senha
+          </a>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export default Login
