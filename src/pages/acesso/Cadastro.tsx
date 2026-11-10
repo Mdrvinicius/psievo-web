@@ -1,4 +1,5 @@
 import { useState } from "react"
+import {Link} from "react-router"
 
 function Cadastro() {
     const [tipo, setTipo] = useState("paciente")
@@ -217,9 +218,9 @@ function Cadastro() {
 
                 <p className="mt-4 text-center text-sm text-muted">
                     Já tem conta?{" "}
-                    <a href="#" className="text-azure hover:underline">
+                    <Link to="/" className="text-azure hover:underline">
                         Entrar
-                    </a>
+                    </Link>
                 </p>
             </div>
 

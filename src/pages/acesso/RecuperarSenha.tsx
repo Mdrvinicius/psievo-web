@@ -1,3 +1,5 @@
+import {Link} from "react-router"
+
 function RecuperarSenha() {
   return (
     <div className="flex min-h-svh items-center justify-center bg-appbg">
@@ -28,9 +30,9 @@ function RecuperarSenha() {
         </button>
 
         <p className="mt-4 text-center text-sm">
-          <a href="#" className="text-azure hover:underline">
+          <Link to="/" className="text-azure hover:underline">
             ← Voltar para o login
-          </a>
+          </Link>
         </p>
       </div>
     </div>
