@@ -1,9 +1,110 @@
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
+
 
 function Cadastro() {
     const [tipo, setTipo] = useState("paciente")
-    const [profissao, setProfissao] = useState("") // <-- NOVO: guarda a especialidade escolhida
+    const [profissao, setProfissao] = useState("")
+    const [nome, setNome] = useState("")
+    const [email, setEmail] = useState("")
+    const [senha, setSenha] = useState("")
+    const [confirmarSenha, setConfirmarSenha] = useState("")
+        
+    const [nomeClinica, setNomeClinica] = useState("")
+    const [cnpj, setCnpj] = useState("")
+    const [telefoneClinica, setTelefoneClinica] = useState("")
+
+    
+    const [cpf, setCpf] = useState("")
+    const [registro, setRegistro] = useState("")
+    const [rqe, setRqe] = useState("")
+    const [telefone, setTelefone] = useState("")
+
+    
+    const [cpfPaciente, setCpfPaciente] = useState("")
+    const [dataNascimento, setDataNascimento] = useState("")
+    const [telefonePaciente, setTelefonePaciente] = useState("")
+
+    const [erro, setErro] = useState("")
+    const navigate = useNavigate()   // <-- NOVO   // <-- NOVO: guarda mensagem de erro pra mostrar na tela
+
+    // <-- NOVO: função que roda ao clicar em Cadastrar
+async function handleCadastro() {
+  // 1) Validações só do front
+  if (senha !== confirmarSenha) {
+    setErro("As senhas não coincidem.")
+    return
+  }
+  setErro("") // limpa erro anterior, se tudo certo até aqui
+
+  // 2) Descobrir a URL e montar o corpo certo pro tipo escolhido
+  let url = ""
+  let corpo = {}
+
+  if (tipo === "clinica") {
+    url = "http://localhost:3000/auth/cadastro/clinica"
+    corpo = {
+      nome: nome,
+      email: email,
+      senha: senha,
+      nomeClinica: nomeClinica,
+      cnpj: cnpj.replace(/\D/g, ""), // só números
+      telefoneClinica: telefoneClinica,
+    }
+  }
+
+  if (tipo === "profissional") {
+    url = "http://localhost:3000/auth/cadastro/profissional"
+    corpo = {
+      nome: nome,
+      email: email,
+      senha: senha,
+      cpf: cpf.replace(/\D/g, ""), // só números
+      profissao: profissao,
+      registro: registro,
+      telefone: telefone,
+      ...(profissao === "PSIQUIATRA" && { rqe: rqe }), // rqe só pra psiquiatra
+    }
+  }
+
+  if (tipo === "paciente") {
+    url = "http://localhost:3000/auth/cadastro/paciente"
+    corpo = {
+      nome: nome,
+      email: email,
+      senha: senha,
+      cpf: cpfPaciente.replace(/\D/g, ""), // só números
+      data_nascimento: dataNascimento,
+      telefone: telefonePaciente,
+    }
+  }
+
+  // 3) Enviar pro back
+  try {
+    const resposta = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo),
+    })
+
+        if (!resposta.ok) {
+    const dados = await resposta.json()
+
+    // message pode vir como texto único ou como lista de textos
+    if (Array.isArray(dados.message)) {        // <-- NOVO
+        setErro(dados.message.join(". "))        // <-- NOVO: junta a lista num texto só
+    } else {                                    // <-- NOVO
+        setErro(dados.message || "Erro ao cadastrar.")  // <-- NOVO
+    }
+    return
+    }
+
+    // deu certo
+    navigate("/")
+  } catch {
+    setErro("Não foi possível conectar ao servidor.")
+  }
+}
 
     return (
         <div className="flex min-h-svh items-center justify-center bg-appbg py-10">
@@ -64,6 +165,8 @@ function Cadastro() {
                             <input
                                 type="text"
                                 placeholder="Seu nome completo"
+                                value={nome}                                 
+                                onChange={(e) => setNome(e.target.value)}    
                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                             />
                         </div>
@@ -73,6 +176,8 @@ function Cadastro() {
                             <input
                                 type="email"
                                 placeholder="seu@email.com"
+                                value={email}                                 // <-- NOVO
+                                onChange={(e) => setEmail(e.target.value)}    // <-- NOVO
                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                             />
                         </div>
@@ -82,6 +187,8 @@ function Cadastro() {
                             <input
                                 type="password"
                                 placeholder="••••••••"
+                                value={senha}                                 // <-- NOVO
+                                onChange={(e) => setSenha(e.target.value)}    // <-- NOVO
                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                             />
                         </div>
@@ -91,6 +198,8 @@ function Cadastro() {
                             <input
                                 type="password"
                                 placeholder="••••••••"
+                                value={confirmarSenha}                                 // <-- NOVO
+                                onChange={(e) => setConfirmarSenha(e.target.value)}    // <-- NOVO
                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                             />
                         </div>
@@ -110,6 +219,8 @@ function Cadastro() {
                                         <input
                                             type="text"
                                             placeholder="Nome da sua clínica"
+                                            value={nomeClinica}                                    
+                                            onChange={(e) => setNomeClinica(e.target.value)}       
                                             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                         />
                                     </div>
@@ -119,6 +230,8 @@ function Cadastro() {
                                         <input
                                             type="text"
                                             placeholder="(XX) XXXXX-XXXX"
+                                            value={telefoneClinica}                                 // <-- NOVO
+                                            onChange={(e) => setTelefoneClinica(e.target.value)}
                                             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                         />
                                     </div>
@@ -128,6 +241,8 @@ function Cadastro() {
                                         <input
                                             type="text"
                                             placeholder="XX.XXX.XXX/XXXX-XX"
+                                            value={cnpj}                                 // <-- NOVO
+                                            onChange={(e) => setCnpj(e.target.value)}
                                             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                         />
                                     </div>
@@ -160,6 +275,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="XXX.XXX.XXX-XX"
+                                                value={cpf}                                 // <-- NOVO
+                                                onChange={(e) => setCpf(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -168,6 +285,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="XX/XXXXX"
+                                                value={registro}                                 // <-- NOVO
+                                                onChange={(e) => setRegistro(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -176,6 +295,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="(XX) XXXXX-XXXX"
+                                                value={telefone}                                 // <-- NOVO
+                                                onChange={(e) => setTelefone(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -190,6 +311,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="XXXXXX/XX"
+                                                value={registro}                                 // <-- NOVO
+                                                onChange={(e) => setRegistro(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -198,6 +321,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="Número do RQE"
+                                                value={rqe}                                 // <-- NOVO
+                                                onChange={(e) => setRqe(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -206,6 +331,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="XXX.XXX.XXX-XX"
+                                                value={cpf}                                 // <-- NOVO
+                                                onChange={(e) => setCpf(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -214,6 +341,8 @@ function Cadastro() {
                                             <input
                                                 type="text"
                                                 placeholder="(XX) XXXXX-XXXX"
+                                                value={telefone}                                 // <-- NOVO
+                                                onChange={(e) => setTelefone(e.target.value)}    // <-- NOVO
                                                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -233,6 +362,8 @@ function Cadastro() {
                                         <input
                                             type="text"
                                             placeholder="XXX.XXX.XXX-XX"
+                                            value={cpfPaciente}                                    // <-- NOVO
+                                            onChange={(e) => setCpfPaciente(e.target.value)}       // <-- NOVO
                                             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                         />
                                     </div>
@@ -242,6 +373,8 @@ function Cadastro() {
                                         <input
                                             type="text"
                                             placeholder="(XX) XXXXX-XXXX"
+                                            value={telefonePaciente}                                 // <-- NOVO
+                                            onChange={(e) => setTelefonePaciente(e.target.value)} 
                                             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                         />
                                     </div>
@@ -250,6 +383,8 @@ function Cadastro() {
                                         <label className="block text-sm font-medium text-ink">Data de nascimento</label>
                                         <input
                                             type="date"
+                                            value={dataNascimento}                                    // <-- NOVO
+                                            onChange={(e) => setDataNascimento(e.target.value)} 
                                             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
                                         />
                                     </div>
@@ -264,10 +399,13 @@ function Cadastro() {
                     Li e aceito os termos de uso
                 </label>
 
+
+                {erro && <p className="mt-4 text-sm text-red-600">{erro}</p>}   {/* <-- NOVO */}
                 <button
                     type="button"
+                    onClick={handleCadastro}                                 // <-- NOVO
                     className="mt-6 w-full rounded-lg bg-azure py-2 text-sm font-semibold text-white hover:bg-royal"
-                >
+                    >
                     Cadastrar
                 </button>
 
