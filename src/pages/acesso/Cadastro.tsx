@@ -1,8 +1,9 @@
 import { useState } from "react"
-import {Link} from "react-router"
+import { Link } from "react-router"
 
 function Cadastro() {
     const [tipo, setTipo] = useState("paciente")
+    const [profissao, setProfissao] = useState("") // <-- NOVO: guarda a especialidade escolhida
 
     return (
         <div className="flex min-h-svh items-center justify-center bg-appbg py-10">
@@ -137,34 +138,88 @@ function Cadastro() {
                             <div className="mt-3 rounded-lg border border-line p-4">
                                 <h3 className="text-sm font-bold text-ink">Profissional autônomo</h3>
 
-                                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <label className="block text-sm font-medium text-ink">Registro no conselho (CRP/CRM)</label>
-                                        <input
-                                            type="text"
-                                            placeholder="XXXXX/XX"
-                                            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
-                                        />
-                                    </div>
 
-                                    <div>
-                                        <label className="block text-sm font-medium text-ink">Telefone</label>
-                                        <input
-                                            type="text"
-                                            placeholder="(XX) XXXXX-XXXX"
-                                            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-ink">Especialidade</label>
-                                        <input
-                                            type="text"
-                                            placeholder="Psicologia, Psiquiatria, etc."
-                                            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
-                                        />
-                                    </div>
+                                <div className="mt-3">
+                                    <label className="block text-sm font-medium text-ink">Especialidade</label>
+                                    <select
+                                        value={profissao}
+                                        onChange={(e) => setProfissao(e.target.value)}
+                                        className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+                                    >
+                                        <option value="">Selecione...</option>
+                                        <option value="PSICOLOGO">Psicólogo</option>
+                                        <option value="PSIQUIATRA">Psiquiatra</option>
+                                    </select>
                                 </div>
+
+                                {/* NOVO: campos do Psicólogo */}
+                                {profissao === "PSICOLOGO" && (
+                                    <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">CPF</label>
+                                            <input
+                                                type="text"
+                                                placeholder="XXX.XXX.XXX-XX"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">CRP</label>
+                                            <input
+                                                type="text"
+                                                placeholder="XX/XXXXX"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">Telefone</label>
+                                            <input
+                                                type="text"
+                                                placeholder="(XX) XXXXX-XXXX"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* NOVO: campos do Psiquiatra */}
+                                {profissao === "PSIQUIATRA" && (
+                                    <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">CRM</label>
+                                            <input
+                                                type="text"
+                                                placeholder="XXXXXX/XX"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">RQE</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Número do RQE"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">CPF</label>
+                                            <input
+                                                type="text"
+                                                placeholder="XXX.XXX.XXX-XX"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-ink">Telefone</label>
+                                            <input
+                                                type="text"
+                                                placeholder="(XX) XXXXX-XXXX"
+                                                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
                             </div>
                         )}
 
