@@ -1,7 +1,29 @@
 import {Link} from "react-router"
+import { useState} from "react";
 
 function RecuperarSenha() {
+
+   const [email, setEmail] = useState("")          // <-- NOVO
+   const [mensagem, setMensagem] = useState("")
+
+   async function handleEnviar() {
+    try {
+      await fetch("http://localhost:3000/auth/recuperar-senha", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email }),
+      })
+    } catch {
+      // se nem conectar, não revela nada — mostramos a mesma mensagem genérica
+    }
+
+    // mensagem genérica SEMPRE, deu certo ou não
+    setMensagem("Se o e-mail estiver cadastrado, enviamos um link de recuperação.")
+  }
+
+
   return (
+
     <div className="flex min-h-svh items-center justify-center bg-appbg">
       <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
         <h1 className="text-center text-2xl font-bold">
@@ -18,16 +40,21 @@ function RecuperarSenha() {
           <input
             type="email"
             placeholder="seu@email.com"
+            value={email}                                 
+            onChange={(e) => setEmail(e.target.value)}
             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           />
         </div>
 
         <button
           type="button"
+          onClick={handleEnviar}  
           className="mt-6 w-full rounded-lg bg-azure py-2 text-sm font-semibold text-white hover:bg-royal"
         >
           Enviar instruções
         </button>
+
+        {mensagem && <p className="mt-4 text-sm text-green-700">{mensagem}</p>}   {/* <-- NOVO */}
 
         <p className="mt-4 text-center text-sm">
           <Link to="/" className="text-azure hover:underline">

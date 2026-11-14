@@ -11,7 +11,7 @@ function App() {
       <Route path="/" element={<Login />} />
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/recuperar-senha" element={<RecuperarSenha />} />
-      <Route path="/criar-nova-senha" element={<CriarNovaSenha />} />
+      <Route path="/trocar-senha" element={<CriarNovaSenha />} />   
       <Route path="/painel" element={<Painel/>} />
     </Routes>
   )

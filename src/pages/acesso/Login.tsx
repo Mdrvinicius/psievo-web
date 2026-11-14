@@ -1,6 +1,39 @@
-import { Link } from "react-router" 
+import { useState } from "react" 
+import { Link, useNavigate } from "react-router" 
 
 function Login() {
+
+  const [email, setEmail] = useState("")       // <-- NOVO
+  const [senha, setSenha] = useState("")       // <-- NOVO
+  const [erro, setErro] = useState("")         // <-- NOVO
+  const navigate = useNavigate()               // <-- NOVO
+
+  // <-- NOVO: roda ao clicar em "Entrar"
+  async function handleLogin() {
+    setErro("")
+    try {
+      const resposta = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, senha: senha }),
+      })
+
+      if (!resposta.ok) {
+        const dados = await resposta.json()
+        setErro(dados.message || "Email ou senha inválidos.")
+        return
+      }
+
+      // deu certo: pega o token da resposta
+      const dados = await resposta.json()
+      localStorage.setItem("token", dados.token)   // guarda o "crachá"
+
+      navigate("/painel")
+    } catch {
+      setErro("Não foi possível conectar ao servidor.")
+    }
+  }
+
   return (
     <div className="flex min-h-svh items-center justify-center bg-appbg">
       <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
