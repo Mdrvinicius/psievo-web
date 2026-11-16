@@ -1,5 +1,7 @@
 import { useState } from "react" 
 import { Link, useNavigate } from "react-router" 
+import { salvarToken } from "@/lib/auth"   // <-- NOVO
+
 
 function Login() {
 
@@ -26,7 +28,7 @@ function Login() {
 
       // deu certo: pega o token da resposta
       const dados = await resposta.json()
-      localStorage.setItem("token", dados.token)   // guarda o "crachá"
+      salvarToken(dados.token)   // <-- MUDOU: usa a central em vez do localStorage direto
 
       navigate("/painel")
     } catch {
@@ -48,6 +50,8 @@ function Login() {
           <input
             type="email"
             placeholder="voce@exemplo.com"
+            value={email}                                 // <-- NOVO
+            onChange={(e) => setEmail(e.target.value)}    // <-- NOVO
             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           />
         </div>
@@ -57,13 +61,17 @@ function Login() {
           <input
             type="password"
             placeholder="••••••••"
+            value={senha}                                 // <-- NOVO
+            onChange={(e) => setSenha(e.target.value)}    // <-- NOVO
             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           />
         </div>
 
         <button
           type="button"
+          onClick={handleLogin}
           className="mt-6 w-full rounded-lg bg-azure py-2 text-sm font-semibold text-white hover:bg-royal"
+          
         >
           Entrar
         </button>
