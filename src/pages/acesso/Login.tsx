@@ -67,6 +67,8 @@ function Login() {
           />
         </div>
 
+        {erro && <p className="mt-4 text-sm text-red-600">{erro}</p>} 
+
         <button
           type="button"
           onClick={handleLogin}
@@ -80,6 +82,13 @@ function Login() {
           <Link to="/recuperar-senha" className="text-azure hover:underline">
             Esqueci minha senha
           </Link>
+        </p>
+
+        <p className="mt-4 text-center text-sm text-muted">   {/* <-- NOVO */}
+          Não tem uma conta?{" "}
+            <Link to="/cadastro" className="text-azure hover:underline">
+              Cadastre-se
+            </Link>
         </p>
       </div>
     </div>
