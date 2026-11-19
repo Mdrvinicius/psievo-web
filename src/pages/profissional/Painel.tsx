@@ -1,28 +1,8 @@
 
 import { Link } from "react-router"
-import {
-  Home,
-  Calendar,
-  CalendarCheck,
-  Inbox,
-  Users,
-  ClipboardList,
-  Megaphone,
-  Wallet,
-  BarChart3,
-  Settings,
-  LogOut,
-  Menu,
-  Bell,
-  ChevronDown,
-  Stethoscope,
-  ArrowRight,
-  Plus,
-  UserPlus,
-  CalendarPlus,
-  FileText,
-
-} from "lucide-react"
+import {Users,ClipboardList,Megaphone,Menu,Bell,ChevronDown,Stethoscope,ArrowRight,Plus,UserPlus,CalendarPlus,FileText,
+} from "lucide-react";
+import SidebarProfissional from "@/components/SidebarProfissional"
 
 function Painel() {
 
@@ -68,71 +48,8 @@ const atalhos = [
 
   return (
     <div className="flex min-h-svh bg-appbg">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-white md:flex">
-        {/* Logo */}
-        <div className="border-b border-line p-6">
-          <h1 className="text-xl font-bold">
-            <span className="text-azure">Psi</span>
-            <span className="text-navy">Evo</span>
-          </h1>
-          <p className="mt-1 text-xs text-muted">Evolução que transforma</p>
-        </div>
 
-        {/* Itens de menu (principais) */}
-        <nav className="flex flex-1 flex-col gap-1 p-4">
-          <Link to="/painel" className="flex items-center gap-3 rounded-lg bg-appbg px-3 py-2 text-sm font-medium text-azure">
-            <Home className="h-5 w-5" />
-            Painel
-          </Link>
-          <Link to="/agenda" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <Calendar className="h-5 w-5" />
-            Agenda
-          </Link>
-          <Link to="/disponibilidade" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <CalendarCheck className="h-5 w-5" />
-            Disponibilidade
-          </Link>
-          <Link to="/solicitacoes" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <Inbox className="h-5 w-5" />
-            Solicitações
-          </Link>
-          <Link to="/pacientes" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <Users className="h-5 w-5" />
-            Pacientes
-          </Link>
-          <Link to="/prontuario" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <ClipboardList className="h-5 w-5" />
-            Prontuário
-          </Link>
-          <Link to="/avisos" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <Megaphone className="h-5 w-5" />
-            Avisos
-          </Link>
-
-          <div className="my-2 border-t border-line" />
-
-          <Link to="/pagamentos" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <Wallet className="h-5 w-5" />
-            Pagamentos
-          </Link>
-          <Link to="/relatorios" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <BarChart3 className="h-5 w-5" />
-            Relatórios
-          </Link>
-        </nav>
-
-        {/* Rodapé: Configurações e Sair */}
-        <div className="flex flex-col gap-1 border-t border-line p-4">
-          <Link to="/configuracoes" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <Settings className="h-5 w-5" />
-            Configurações
-          </Link>
-          <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg">
-            <LogOut className="h-5 w-5" />
-            Sair
-          </Link>
-        </div>
-      </aside>
+      <SidebarProfissional />
 
       {/* Área principal: barra de cima + conteúdo */}
       <div className="flex flex-1 flex-col">

@@ -30,7 +30,7 @@ function Login() {
       const dados = await resposta.json()
       salvarToken(dados.token)   // <-- MUDOU: usa a central em vez do localStorage direto
 
-      navigate("/painel")
+      navigate("/profissional/painel")
     } catch {
       setErro("Não foi possível conectar ao servidor.")
     }

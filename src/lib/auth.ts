@@ -22,3 +22,16 @@ export function removerToken() {
 export function estaLogado(): boolean {
   return pegarToken() !== null
 }
+
+export async function apiFetch(url: string, opcoes: RequestInit = {}) {
+  const token = pegarToken()
+
+  // monta os cabeçalhos: o que já veio + o Authorization + o Content-Type
+  const headers = {
+    "Content-Type": "application/json",
+    ...opcoes.headers,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+
+  return fetch(url, { ...opcoes, headers })
+}
