@@ -7,6 +7,8 @@ import Painel from "./pages/profissional/Painel"
 import Profissionais from "@/pages/paciente/Profissionais"
 import { Toaster } from "sonner"
 import Solicitacoes from "@/pages/profissional/Solicitacoes"
+import RotaProtegida from "@/components/RotaProtegida"
+import PainelPaciente from "@/pages/paciente/Painel"
 
 
 function App() {
@@ -18,9 +20,13 @@ function App() {
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/recuperar-senha" element={<RecuperarSenha />} />
       <Route path="/trocar-senha" element={<CriarNovaSenha />} />   
-      <Route path="/profissional/painel" element={<Painel />} />
-      <Route path="/paciente/profissionais" element={<Profissionais />} />
-      <Route path="/profissional/solicitacoes" element={<Solicitacoes />} />
+
+      <Route path="/profissional/painel" element={<RotaProtegida><Painel /></RotaProtegida>} />
+      <Route path="/profissional/solicitacoes" element={<RotaProtegida><Solicitacoes /></RotaProtegida>} />
+
+
+      <Route path="/paciente/painel" element={<RotaProtegida><PainelPaciente /></RotaProtegida>} />  
+      <Route path="/paciente/profissionais" element={<RotaProtegida><Profissionais /></RotaProtegida>} />
     </Routes>
     </>
   )

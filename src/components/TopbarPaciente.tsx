@@ -1,7 +1,15 @@
 import { Link } from "react-router"
 import { Menu, Bell } from "lucide-react"
 
-function TopbarPaciente() {
+type Props = {
+  nome: string
+  cargo: string
+}
+
+function TopbarPaciente({ nome, cargo }: Props) {    // <-- MUDOU: agora recebe 'nome'
+  const primeiroNome = nome.split(" ")[0]    // <-- NOVO (opcional, pra mostrar menos texto)
+
+
   return (
     <header className="flex items-center justify-between border-b border-line bg-white px-4 py-3">
       {/* Esquerda: hambúrguer (só no celular) */}
@@ -18,8 +26,8 @@ function TopbarPaciente() {
         </Link>
 
         <div className="text-right">
-          <p className="text-sm font-medium text-ink">Ana Clara</p>
-          <p className="text-xs text-muted">Paciente</p>
+          <p className="text-sm font-medium text-ink">{nome}</p> 
+          <p className="text-xs text-muted">{cargo}</p>
         </div>
       </div>
     </header>

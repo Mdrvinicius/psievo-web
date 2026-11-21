@@ -1,11 +1,25 @@
-import { Link, useLocation } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router";
 import {
-  Home, Calendar, Briefcase, CalendarCheck, Megaphone, Settings, LogOut,
-} from "lucide-react"
+  Home,
+  Calendar,
+  Briefcase,
+  CalendarCheck,
+  Megaphone,
+  Settings,
+  LogOut,
+} from "lucide-react";
+import { removerToken } from "@/lib/auth";
 
 function SidebarPaciente() {
-  const location = useLocation()
-  const atual = location.pathname
+  const location = useLocation();
+  const atual = location.pathname;
+  const navigate = useNavigate();
+
+  function sair() {
+    // <-- NOVO
+    removerToken();
+    navigate("/");
+  }
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-white md:flex">
@@ -92,16 +106,17 @@ function SidebarPaciente() {
           Configurações
         </Link>
 
-        <Link
-          to="/"
+        <button
+          type="button"
+          onClick={sair}
           className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink hover:bg-appbg"
         >
           <LogOut className="h-5 w-5" />
           Sair
-        </Link>
+        </button>
       </div>
     </aside>
-  )
+  );
 }
 
-export default SidebarPaciente
+export default SidebarPaciente;
