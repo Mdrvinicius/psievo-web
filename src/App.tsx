@@ -3,12 +3,19 @@ import Login from "@/pages/acesso/Login"
 import Cadastro from "@/pages/acesso/Cadastro"
 import RecuperarSenha from "@/pages/acesso/RecuperarSenha"
 import CriarNovaSenha from "@/pages/acesso/CriarNovaSenha"
-import Painel from "./pages/profissional/Painel"
-import Profissionais from "@/pages/paciente/Profissionais"
 import { Toaster } from "sonner"
-import Solicitacoes from "@/pages/profissional/Solicitacoes"
 import RotaProtegida from "@/components/RotaProtegida"
+
+import Painel from "./pages/profissional/Painel"
+import Solicitacoes from "@/pages/profissional/Solicitacoes"
+
 import PainelPaciente from "@/pages/paciente/Painel"
+import Profissionais from "@/pages/paciente/Profissionais"
+
+
+import PainelClinica from "@/pages/clinica/Painel"   // <-- NOVO
+
+
 
 
 function App() {
@@ -27,6 +34,8 @@ function App() {
 
       <Route path="/paciente/painel" element={<RotaProtegida><PainelPaciente /></RotaProtegida>} />  
       <Route path="/paciente/profissionais" element={<RotaProtegida><Profissionais /></RotaProtegida>} />
+
+      <Route path="/clinica/painel" element={<RotaProtegida><PainelClinica /></RotaProtegida>} />
     </Routes>
     </>
   )

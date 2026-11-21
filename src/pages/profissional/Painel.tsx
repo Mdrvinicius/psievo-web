@@ -1,204 +1,136 @@
-
+import { useState, useEffect } from "react"
 import { Link } from "react-router"
-import {Users,ClipboardList,Megaphone,Menu,Bell,ChevronDown,Stethoscope,ArrowRight,Plus,UserPlus,CalendarPlus,FileText,
-} from "lucide-react";
+import { Users, ClipboardList, Megaphone, Plus, UserPlus, CalendarPlus, FileText, Stethoscope, ArrowRight } from "lucide-react"
 import SidebarProfissional from "@/components/SidebarProfissional"
+import TopbarProfissional from "@/components/TopbarProfissional"
+import { pegarUsuario, cargoExibido } from "@/lib/auth"
 
 function Painel() {
+  const [nome, setNome] = useState("")
+  const [cargo, setCargo] = useState("")
 
-  type Status = "Confirmado" | "Pendente" | "Cancelada"
+  useEffect(() => {
+    async function carregar() {
+      const usuario = await pegarUsuario()
+      if (usuario) {
+        setNome(usuario.nome)
+        setCargo(cargoExibido(usuario))
+      }
+    }
+    carregar()
+  }, [])
 
+  const primeiroNome = nome.split(" ")[0]
+
+  // estrutura dos indicadores (sem valores falsos; o número vem do back depois)
   const indicadores = [
-    { icone: Stethoscope, titulo: "Consultas hoje", valor: "5", rodape: "Próxima: 09:30" },
-    { icone: Users, titulo: "Pacientes ativos", valor: "23", rodape: "Total de pacientes" },
-    { icone: ClipboardList, titulo: "Evoluções este mês", valor: "18", rodape: "Registros realizados" },
+    { icone: Stethoscope, titulo: "Consultas hoje", destino: "/profissional/agenda" },
+    { icone: Users, titulo: "Pacientes ativos", destino: "/profissional/pacientes" },
+    { icone: ClipboardList, titulo: "Evoluções este mês", destino: "/profissional/prontuario" },
   ]
 
-  const consultasHoje: { id: number; hora: string; paciente: string; status: Status }[] = [
-    { id: 1, hora: "09:00", paciente: "Ana Clara Silva", status: "Confirmado" },
-    { id: 2, hora: "10:30", paciente: "Rafael Dias", status: "Confirmado" },
-    { id: 3, hora: "11:00", paciente: "Antonio Carlos", status: "Confirmado" },
-    { id: 4, hora: "14:00", paciente: "Pedro José", status: "Pendente" },
-    { id: 5, hora: "14:00", paciente: "Paula Carla", status: "Confirmado" },
-    { id: 6, hora: "15:00", paciente: "Andreia Tonia", status: "Cancelada" },
+  // atalhos são ações fixas, não dados
+  const atalhos = [
+    { icone: UserPlus, label: "Novo paciente" },
+    { icone: CalendarPlus, label: "Adicionar horário" },
+    { icone: FileText, label: "Nova evolução" },
+    { icone: Megaphone, label: "Enviar aviso" },
   ]
-
-
-
-  const estiloStatus: Record<Status, string> = {
-    Confirmado: "bg-green-100 text-green-700",
-    Pendente: "bg-yellow-100 text-yellow-700",
-    Cancelada: "bg-red-100 text-red-700",
-  }
-
-  const avisos = [
-  { id: 1, titulo: "Atraso na consulta da tarde", texto: "Devido a um imprevisto, as consultas da tarde poderão sofrer pequenos atrasos.", data: "27/05/2026" },
-  { id: 2, titulo: "Feriado – 30/05", texto: "Não haverá atendimento na próxima sexta-feira (30/05).", data: "25/05/2026" },
-  { id: 3, titulo: "Novo horário disponível", texto: "Quartas-feiras à noite agora com horário disponível.", data: "23/05/2026" },
-]
-
-const atalhos = [
-  { icone: UserPlus, label: "Novo paciente" },
-  { icone: CalendarPlus, label: "Adicionar horário" },
-  { icone: FileText, label: "Nova evolução" },
-  { icone: Megaphone, label: "Enviar aviso" },
-]
-
-
 
   return (
     <div className="flex min-h-svh bg-appbg">
-
       <SidebarProfissional />
 
-      {/* Área principal: barra de cima + conteúdo */}
       <div className="flex flex-1 flex-col">
-        {/* Barra de cima */}
-        <header className="flex items-center justify-between border-b border-line bg-white px-4 py-3">
-          {/* Lado esquerdo: hambúrguer (só no celular) + título */}
-          <div className="flex items-center gap-3">
-            <button type="button" className="rounded-lg p-2 text-ink hover:bg-appbg md:hidden">
-              <Menu className="h-5 w-5" />
-            </button>
-            <span className="text-lg font-bold text-ink">Painel</span>
-          </div>
+        <TopbarProfissional nome={nome} cargo={cargo} />
 
-          {/* Lado direito: sininho + usuário */}
-          <div className="flex items-center gap-4">
-            <button type="button" className="flex items-center gap-1 rounded-lg p-2 text-ink hover:bg-appbg">
-              <Bell className="h-5 w-5" />
-              <span className="text-sm">3</span>
-              <ChevronDown className="h-4 w-4 text-muted" />
-            </button>
-
-            <div className="flex items-center gap-2">
-              <div className="text-right">
-                <p className="text-sm font-medium text-ink">César Vinícius</p>
-                <p className="text-xs text-muted">Psicólogo</p>
-              </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky text-sm font-semibold text-white">
-                CV
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Conteúdo (o miolo) */}
         <main className="flex flex-1 flex-col gap-6 p-6">
+          {/* Saudação + botão */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-ink">Olá, {primeiroNome}!</h2>
+              <p className="mt-1 text-sm text-muted">Aqui está um resumo da sua rotina hoje.</p>
+            </div>
 
-  {/* Saudação + botão */}
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <h2 className="text-2xl font-bold text-ink">Olá, César!</h2>
-      <p className="mt-1 text-sm text-muted">Aqui está um resumo da sua rotina hoje.</p>
-    </div>
-
-    <button
-      type="button"
-      className="flex items-center justify-center gap-2 rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
-    >
-      <Plus className="h-4 w-4" />
-      Novo agendamento
-    </button>
-  </div>
-
-  {/* Três cartões de indicadores */}
-  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    {indicadores.map((item) => (
-      <div key={item.titulo} className="rounded-xl border border-line bg-white p-5">
-        <div className="flex items-start justify-between">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-appbg text-azure">
-            <item.icone className="h-5 w-5" />
-          </div>
-          <ArrowRight className="h-5 w-5 text-muted" />
-        </div>
-
-        <p className="mt-4 text-sm text-muted">{item.titulo}</p>
-        <p className="mt-1 text-3xl font-bold text-ink">{item.valor}</p>
-
-        <p className="mt-4 border-t border-line pt-3 text-xs text-muted">{item.rodape}</p>
-      </div>
-    ))}
-  </div>
-
-  {/* Duas colunas: Agenda (larga) + Avisos/Atalhos (estreita) */}
-  <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-
-    {/* ESQUERDA: Agenda de hoje (ocupa 2 de 3 colunas) */}
-    <div className="lg:col-span-2">
-      <div className="rounded-xl border border-line bg-white p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-ink">Agenda de hoje</h3>
-          <Link to="/agenda" className="text-sm text-azure hover:underline">
-            Ver todos agendamentos
-          </Link>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-3">
-          {consultasHoje.map((consulta) => (
-            <div
-              key={consulta.id}
-              className="flex items-center justify-between rounded-lg border border-line px-4 py-3"
+            <button
+              type="button"
+              className="flex items-center justify-center gap-2 rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
             >
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-bold text-ink">{consulta.hora}</span>
-                <span className="text-sm text-ink">{consulta.paciente}</span>
+              <Plus className="h-4 w-4" />
+              Novo agendamento
+            </button>
+          </div>
+
+          {/* Três cartões de indicadores (sem valores falsos) */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {indicadores.map((item) => (
+              <div key={item.titulo} className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-start justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-appbg text-azure">
+                    <item.icone className="h-5 w-5" />
+                  </div>
+                  <Link to={item.destino} className="text-muted hover:text-ink">
+                    <ArrowRight className="h-5 w-5" />
+                  </Link>
+                </div>
+
+                <p className="mt-4 text-sm text-muted">{item.titulo}</p>
+                <p className="mt-1 text-3xl font-bold text-ink">—</p>
+
+                <p className="mt-4 border-t border-line pt-3 text-xs text-muted">Sem dados ainda</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Duas colunas: Agenda + Avisos/Atalhos */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* ESQUERDA: Agenda de hoje */}
+            <div className="lg:col-span-2">
+              <div className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-ink">Agenda de hoje</h3>
+                  <Link to="/profissional/agenda" className="text-sm text-azure hover:underline">
+                    Ver todos agendamentos
+                  </Link>
+                </div>
+
+                <p className="mt-4 text-sm text-muted">Nenhum atendimento para hoje.</p>
+              </div>
+            </div>
+
+            {/* DIREITA: Avisos + Atalhos */}
+            <div className="flex flex-col gap-6">
+              {/* Avisos recentes */}
+              <div className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-ink">Avisos recentes</h3>
+                  <Link to="/profissional/avisos" className="text-sm text-azure hover:underline">Ver todos</Link>
+                </div>
+
+                <p className="mt-4 text-sm text-muted">Nenhum aviso recente.</p>
               </div>
 
-              <span className={`rounded-full px-3 py-1 text-xs font-medium ${estiloStatus[consulta.status]}`}>
-                {consulta.status}
-              </span>
+              {/* Atalhos rápidos */}
+              <div className="rounded-xl border border-line bg-white p-5">
+                <h3 className="text-base font-bold text-ink">Atalhos rápidos</h3>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {atalhos.map((atalho) => (
+                    <button
+                      key={atalho.label}
+                      type="button"
+                      className="flex items-center justify-center gap-2 rounded-lg border border-line px-3 py-3 text-xs font-medium text-ink hover:bg-appbg"
+                    >
+                      <atalho.icone className="h-4 w-4 text-azure" />
+                      {atalho.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
+          </div>
+        </main>
       </div>
-    </div>
-
-    {/* DIREITA: Avisos + Atalhos (preenchemos no próximo passo) */}
-    <div className="flex flex-col gap-6">
-      {/* vazio por enquanto */}
-      {/* Avisos recentes */}
-<div className="rounded-xl border border-line bg-white p-5">
-  <div className="flex items-center justify-between">
-    <h3 className="text-base font-bold text-ink">Avisos recentes</h3>
-    <Link to="/avisos" className="text-sm text-azure hover:underline">Ver todos</Link>
-  </div>
-
-  <div className="mt-4 flex flex-col divide-y divide-line">
-    {avisos.map((aviso) => (
-      <div key={aviso.id} className="py-3 first:pt-0">
-        <p className="text-sm font-semibold text-ink">{aviso.titulo}</p>
-        <p className="mt-1 text-xs text-muted">{aviso.texto}</p>
-        <p className="mt-1 text-xs text-muted">{aviso.data}</p>
-      </div>
-    ))}
-  </div>
-</div>
-
-{/* Atalhos rápidos */}
-<div className="rounded-xl border border-line bg-white p-5">
-  <h3 className="text-base font-bold text-ink">Atalhos rápidos</h3>
-
-  <div className="mt-4 grid grid-cols-2 gap-3">
-    {atalhos.map((atalho) => (
-      <button
-        key={atalho.label}
-        type="button"
-        className="flex items-center justify-center gap-2 rounded-lg border border-line px-3 py-3 text-xs font-medium text-ink hover:bg-appbg"
-      >
-        <atalho.icone className="h-4 w-4 text-azure" />
-        {atalho.label}
-      </button>
-    ))}
-  </div>
-</div>
-    </div>
-
-  </div>
-
-</main>
-      </div>
-
     </div>
   )
 }

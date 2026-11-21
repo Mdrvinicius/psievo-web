@@ -66,6 +66,7 @@ export type Usuario = {
   email: string
   papel: string
   profissao: string | null
+  nomeClinica: string | null
 }
 
 // <-- NOVO: busca os dados do usuário logado no back
