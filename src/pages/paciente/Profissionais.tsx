@@ -1,10 +1,11 @@
 import { Link } from "react-router";
-import { useState } from "react";
-import { apiFetch } from "@/lib/auth";
+import { useState, useEffect } from "react";
+import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth";
 import { Search } from "lucide-react";
 import SidebarPaciente from "@/components/SidebarPaciente";
 import TopbarPaciente from "@/components/TopbarPaciente";
-import { toast } from "sonner"   
+import { toast } from "sonner"  
+import StatusTag from "@/components/StatusTag"   // <-- NOVO
 
 // tipo de um profissional que vem da busca
 type Profissional = {
@@ -16,12 +17,53 @@ type Profissional = {
   codigo: string;
 };
 
+type MeuProfissional = {   // <-- NOVO
+  id_vinculo: string
+  status: string
+  id_profissional: string
+  nome: string
+  registro: string
+  rqe: string | null
+  profissao: string
+}
+
 function Profissionais() {
+
+
   const [termo, setTermo] = useState(""); // o que foi digitado na busca
   const [resultados, setResultados] = useState<Profissional[]>([]); // o que a busca retornou
   const [buscou, setBuscou] = useState(false); // se já clicou buscar ao menos uma vez
   const [erro, setErro] = useState("");
 
+  const [nome, setNome] = useState("")       // <-- NOVO
+  const [cargo, setCargo] = useState("")  
+
+  const [meusProfissionais, setMeusProfissionais] = useState<MeuProfissional[]>([])   // <-- NOVO
+
+  useEffect(() => {                          // <-- NOVO
+  async function carregar() {
+    const usuario = await pegarUsuario()
+    if (usuario) {
+      setNome(usuario.nome)
+      setCargo(cargoExibido(usuario))
+    }
+  }
+  carregar()
+}, [])
+
+useEffect(() => {                                           // <-- NOVO
+  async function carregarMeus() {
+    try {
+      const resposta = await apiFetch("http://localhost:3000/vinculos/meus-profissionais")
+      if (!resposta.ok) return
+      const dados = await resposta.json()
+      setMeusProfissionais(Array.isArray(dados) ? dados : [])
+    } catch {
+      // falhou: deixa vazio
+    }
+  }
+  carregarMeus()
+}, [])
   // roda ao clicar em "Buscar"
   async function handleBuscar() {
     setErro("");
@@ -81,7 +123,7 @@ function Profissionais() {
     
       <div className="flex flex-1 flex-col">
         
-        <TopbarPaciente /> 
+        <TopbarPaciente nome={nome} cargo={cargo} />
 
         <main className="flex flex-1 flex-col gap-6 p-6">
          
@@ -167,6 +209,44 @@ function Profissionais() {
                 )}
               </div>
             )}
+
+            {/* Meus profissionais (vinculados) */}
+<div className="mt-6">
+  <h3 className="text-base font-bold text-ink">Meus profissionais</h3>
+
+  {meusProfissionais.length === 0 ? (
+    <p className="mt-3 text-sm text-muted">Você ainda não tem profissionais vinculados.</p>
+  ) : (
+    <div className="mt-3 flex flex-col gap-3">
+      {meusProfissionais.map((prof) => (
+        <div
+          key={prof.id_vinculo}
+          className="flex items-center justify-between rounded-lg border border-line px-4 py-3"
+        >
+          <div>
+            <p className="text-sm font-bold text-ink">{prof.nome}</p>
+            <p className="text-xs text-muted">
+              {prof.profissao === "PSICOLOGO" ? "Psicólogo" : "Psiquiatra"} | {prof.registro}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <StatusTag status={prof.status} />
+
+            {prof.status === "ATIVO" && (
+              <button
+                type="button"
+                className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
+              >
+                Agendar
+              </button>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
           </div>
         </main>
       </div>

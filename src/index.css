@@ -9,4 +9,15 @@
   --color-ink: #141D2E;
   --color-muted: #667085;
   --color-line: #E4E9F1;
+
+    --color-success: #1B9E6F;   /* sucesso: ativo, disponível, confirmado */
+  --color-warning: #C98A14;   /* alerta: pendente, aguardando */
+  --color-error: #D14343;     /* erro: inativo, cancelada */
+
+    --color-success: #1B9E6F;
+  --color-success-soft: #E3F4ED;   /* fundo claro do sucesso */
+  --color-warning: #C98A14;
+  --color-warning-soft: #FAF0DB;   /* fundo claro do alerta */
+  --color-error: #D14343;
+  --color-error-soft: #FBE6E6;     /* fundo claro do erro */
 }
