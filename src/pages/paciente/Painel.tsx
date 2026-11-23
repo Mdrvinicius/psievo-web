@@ -22,7 +22,7 @@ function PainelPaciente() {
   }, [])
 
   // pega só o primeiro nome pro "Olá, ___!"
-  const primeiroNome = nome.split(" ")[0]
+  const primeiroNome = (nome ?? "").split(" ")[0]   // <-- MUDOU
 
   return (
     <div className="flex min-h-svh bg-appbg">

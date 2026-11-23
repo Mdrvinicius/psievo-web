@@ -7,7 +7,7 @@ type Props = {
 }
 
 function TopbarPaciente({ nome, cargo }: Props) {    // <-- MUDOU: agora recebe 'nome'
-  const primeiroNome = nome.split(" ")[0]    // <-- NOVO (opcional, pra mostrar menos texto)
+  
 
 
   return (

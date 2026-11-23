@@ -8,6 +8,7 @@ import RotaProtegida from "@/components/RotaProtegida"
 
 import Painel from "./pages/profissional/Painel"
 import Solicitacoes from "@/pages/profissional/Solicitacoes"
+import Disponibilidade from "@/pages/profissional/Disponibilidade" 
 
 import PainelPaciente from "@/pages/paciente/Painel"
 import Profissionais from "@/pages/paciente/Profissionais"
@@ -32,7 +33,7 @@ function App() {
 
       <Route path="/profissional/painel" element={<RotaProtegida><Painel /></RotaProtegida>} />
       <Route path="/profissional/solicitacoes" element={<RotaProtegida><Solicitacoes /></RotaProtegida>} />
-
+      <Route path="/profissional/disponibilidade" element={<RotaProtegida><Disponibilidade /></RotaProtegida>} />
 
       <Route path="/paciente/painel" element={<RotaProtegida><PainelPaciente /></RotaProtegida>} />  
       <Route path="/paciente/profissionais" element={<RotaProtegida><Profissionais /></RotaProtegida>} />

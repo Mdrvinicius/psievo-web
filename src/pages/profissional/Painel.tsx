@@ -20,7 +20,7 @@ function Painel() {
     carregar()
   }, [])
 
-  const primeiroNome = nome.split(" ")[0]
+  const primeiroNome = (nome ?? "").split(" ")[0]   // <-- MUDOU
 
   // estrutura dos indicadores (sem valores falsos; o número vem do back depois)
   const indicadores = [
