@@ -83,10 +83,10 @@ function Disponibilidade() {
     }
 
     // as horas que aparecem como linhas (08:00 até 21:00)
-    const horas = [
-        "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00",
-        "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00",
-    ]
+    // coleta todos os horários de início que existem em qualquer dia, sem repetir, ordenados
+const horas = Array.from(
+  new Set(dias.flatMap((dia) => dia.blocos.map((b) => b.hora_inicio)))
+).sort()
 
     function toggleDia(dia: string) {
         if (diasSel.includes(dia)) {
