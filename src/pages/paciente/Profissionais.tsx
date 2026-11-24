@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth";
 import { Search } from "lucide-react";
