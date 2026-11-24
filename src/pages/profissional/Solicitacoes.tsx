@@ -4,6 +4,8 @@ import { Menu, Bell, User } from "lucide-react"
 import SidebarProfissional from "@/components/SidebarProfissional"
 import { apiFetch } from "@/lib/auth"
 import { toast } from "sonner"
+import { format } from "date-fns"
+import { ptBR } from "date-fns/locale"
 
 type SolicitacaoVinculo = {
   id: string
@@ -12,9 +14,18 @@ type SolicitacaoVinculo = {
   origem: "paciente" | "clinica"
 }
 
+type AgendamentoPendente = {   // <-- NOVO
+  id: string
+  data: string
+  hora_inicio: string
+  hora_fim: string
+  nome_paciente: string
+}
+
 function Solicitacoes() {
   const [aba, setAba] = useState<"vinculos" | "agendamentos">("vinculos")
   const [vinculos, setVinculos] = useState<SolicitacaoVinculo[]>([])
+  const [agendamentos, setAgendamentos] = useState<AgendamentoPendente[]>([])
 
   useEffect(() => {
     async function carregarVinculos() {
@@ -82,6 +93,42 @@ function Solicitacoes() {
   }
 }
 
+
+async function carregarAgendamentos() {
+  try {
+    const resposta = await apiFetch("http://localhost:3000/agendamento/pendentes")
+    if (!resposta.ok) return
+    const dados = await resposta.json()
+    setAgendamentos(Array.isArray(dados) ? dados : [])
+  } catch {
+    // falhou: deixa vazio
+  }
+}
+
+useEffect(() => {
+  carregarAgendamentos()
+}, [])
+
+async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
+  try {
+    const resposta = await apiFetch(`http://localhost:3000/agendamento/${id}/responder`, {
+      method: "PATCH",
+      body: JSON.stringify({ acao: acao }),
+    })
+
+    if (!resposta.ok) {
+      const dados = await resposta.json()
+      toast.error(dados.message || "Não foi possível responder.")
+      return
+    }
+
+    toast.success(acao === "CONFIRMAR" ? "Agendamento confirmado!" : "Agendamento recusado.")
+    carregarAgendamentos()   // recarrega: o item respondido some dos pendentes
+  } catch {
+    toast.error("Não foi possível conectar ao servidor.")
+  }
+}
+
   return (
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
@@ -116,6 +163,7 @@ function Solicitacoes() {
           <div className="flex gap-2 border-b border-line">
             <button
               type="button"
+              
               onClick={() => setAba("vinculos")}
               className={`px-4 py-2 text-sm font-medium ${
                 aba === "vinculos"
@@ -123,7 +171,7 @@ function Solicitacoes() {
                   : "text-muted hover:text-ink"
               }`}
             >
-              Vínculos
+              Vínculos ({vinculos.length})
             </button>
             <button
               type="button"
@@ -134,7 +182,7 @@ function Solicitacoes() {
                   : "text-muted hover:text-ink"
               }`}
             >
-              Agendamentos
+              Agendamentos ({agendamentos.length})
             </button>
           </div>
 
@@ -185,12 +233,46 @@ function Solicitacoes() {
             </div>
           )}
 
-          {/* Aba Agendamentos (a ligar depois) */}
           {aba === "agendamentos" && (
-            <div className="rounded-xl border border-line bg-white p-5">
-              <p className="text-sm text-muted">Solicitações de agendamento (a ligar depois).</p>
+  <div className="rounded-xl border border-line bg-white p-5">
+    {agendamentos.length === 0 ? (
+      <p className="text-sm text-muted">Nenhum agendamento pendente.</p>
+    ) : (
+      <div className="flex flex-col gap-3">
+        {agendamentos.map((ag) => (
+          <div
+            key={ag.id}
+            className="flex items-center justify-between rounded-lg border border-line px-4 py-3"
+          >
+            <div>
+              <p className="text-sm font-bold text-ink">{ag.nome_paciente}</p>
+              <p className="text-xs text-muted">
+                {format(new Date(ag.data + "T00:00:00"), "EEEE, dd/MM/yyyy", { locale: ptBR })} · {ag.hora_inicio}
+              </p>
             </div>
-          )}
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => responderAgendamento(ag.id, "CONFIRMAR")}
+                className="rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+              >
+                Confirmar
+              </button>
+              <button
+                type="button"
+                onClick={() => responderAgendamento(ag.id, "RECUSAR")}
+                className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-appbg"
+              >
+                Recusar
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+)}
         </main>
       </div>
     </div>
