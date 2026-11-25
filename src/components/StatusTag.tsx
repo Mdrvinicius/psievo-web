@@ -11,6 +11,7 @@ const estilos: Record<string, { classe: string; texto: string }> = {
   PENDENTE:    { classe: "bg-warning-soft text-warning", texto: "Pendente" },
   INATIVO:     { classe: "bg-line text-ink",     texto: "Inativo" },   
   CANCELADA:   { classe: "bg-error-soft text-error",     texto: "Cancelada" },
+    REALIZADO:   { classe: "bg-sky/20 text-navy", texto: "Realizado" },
 }
 
 function StatusTag({ status }: Props) {
