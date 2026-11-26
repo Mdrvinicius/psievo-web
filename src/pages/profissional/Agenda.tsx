@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react"
-import { format } from "date-fns"
+import { format, addDays, parseISO } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import SidebarProfissional from "@/components/SidebarProfissional"
 import TopbarProfissional from "@/components/TopbarProfissional"
 import StatusTag from "@/components/StatusTag"
 import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth"
-import { Plus } from "lucide-react"
+import { Plus, ChevronLeft, ChevronRight } from "lucide-react"
+
 
 type Agendamento = {
   id: string
@@ -22,6 +23,7 @@ function Agenda() {
   const [nome, setNome] = useState("")
   const [cargo, setCargo] = useState("")
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([])
+  const [diaFiltro, setDiaFiltro] = useState("")   // <-- NOVO: "" = hoje pra frente; data = só aquele dia
 
   // usuário (pro topo)
   useEffect(() => {
@@ -50,6 +52,26 @@ function Agenda() {
     carregarAgenda()
   }, [])
 
+  async function carregarAgenda() {
+  try {
+    // com filtro → só aquele dia; sem filtro → hoje pra frente
+    const url = diaFiltro
+      ? `http://localhost:3000/agendamento/agenda?data=${diaFiltro}`
+      : "http://localhost:3000/agendamento/agenda"
+
+    const resposta = await apiFetch(url)
+    if (!resposta.ok) return
+    const dados = await resposta.json()
+    setAgendamentos(Array.isArray(dados) ? dados : [])
+  } catch {
+    // falhou: deixa vazio
+  }
+}
+
+useEffect(() => {
+  carregarAgenda()
+}, [diaFiltro])
+
   return (
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
@@ -64,16 +86,55 @@ function Agenda() {
           </div>
 
           <div className="rounded-xl border border-line bg-white p-5">
-            {/* Cabeçalho (filtro de data virá no próximo passo) */}
-            <div className="flex items-center justify-end">
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2 rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
-              >
-                <Plus className="h-4 w-4" />
-                Novo agendamento
-              </button>
-            </div>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  {/* Navegação de dia */}
+  <div className="flex items-center gap-2">
+    <button
+      type="button"
+      onClick={() => setDiaFiltro((atual) => format(addDays(atual ? parseISO(atual) : new Date(), -1), "yyyy-MM-dd"))}
+      className="rounded-lg border border-line p-2 text-ink hover:bg-appbg"
+    >
+      <ChevronLeft className="h-4 w-4" />
+    </button>
+
+    <span className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink">
+      {diaFiltro ? format(parseISO(diaFiltro), "dd/MM/yyyy") : "Todos"}
+    </span>
+
+    <button
+      type="button"
+      onClick={() => setDiaFiltro((atual) => format(addDays(atual ? parseISO(atual) : new Date(), 1), "yyyy-MM-dd"))}
+      className="rounded-lg border border-line p-2 text-ink hover:bg-appbg"
+    >
+      <ChevronRight className="h-4 w-4" />
+    </button>
+
+    <button
+  type="button"
+  onClick={() => setDiaFiltro("")}
+  className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:bg-appbg"
+>
+  Todos
+</button>
+
+    <button
+  type="button"
+  onClick={() => setDiaFiltro(format(new Date(), "yyyy-MM-dd"))}   // <-- MUDOU: hoje como data específica
+  className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:bg-appbg"
+>
+  Hoje
+</button>
+  </div>
+
+  {/* Novo agendamento */}
+  <button
+    type="button"
+    className="flex items-center justify-center gap-2 rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
+  >
+    <Plus className="h-4 w-4" />
+    Novo agendamento
+  </button>
+</div>
 
             {/* Tabela */}
             <div className="mt-5 overflow-x-auto">

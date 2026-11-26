@@ -1,3 +1,4 @@
+import { Link } from "react-router"
 import { useState, useEffect } from "react";
 import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth";
 import { Search } from "lucide-react";
@@ -233,12 +234,12 @@ useEffect(() => {                                           // <-- NOVO
             <StatusTag status={prof.status} />
 
             {prof.status === "ATIVO" && (
-              <button
-                type="button"
-                className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
-              >
-                Agendar
-              </button>
+              <Link
+  to={`/paciente/agendar?profissional=${prof.id_profissional}`}
+  className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
+>
+  Agendar
+</Link>
             )}
           </div>
         </div>

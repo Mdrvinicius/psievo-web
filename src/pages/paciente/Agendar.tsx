@@ -5,6 +5,7 @@ import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth"
 import { addDays, format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { toast } from "sonner"
+import { useSearchParams } from "react-router"
 
 type ProfissionalVinculado = {
   id_vinculo: string
@@ -21,12 +22,16 @@ function Agendar() {
   const [cargo, setCargo] = useState("")
 
   const [profissionais, setProfissionais] = useState<ProfissionalVinculado[]>([])
-  const [idProfissional, setIdProfissional] = useState("")
+  const [searchParams] = useSearchParams()                              // <-- NOVO
+  const profissionalDaUrl = searchParams.get("profissional") || ""     // <-- NOVO
+  const [idProfissional, setIdProfissional] = useState(profissionalDaUrl) 
 
   const [data, setData] = useState("")
   const [horarios, setHorarios] = useState<{ hora_inicio: string; hora_fim: string; disponivel: boolean }[]>([])
  
   const [horarioSel, setHorarioSel] = useState<{ hora_inicio: string; hora_fim: string } | null>(null)
+
+  
 
   // usuário (pro topo)
   useEffect(() => {
