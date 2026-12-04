@@ -18,6 +18,7 @@ import Agenda from "@/pages/profissional/Agenda"
 
 import PainelClinica from "@/pages/clinica/Painel"
 import ProfissionaisClinica from "./pages/clinica/Profissionais"
+import Pacientes from "@/pages/clinica/Pacientes"
 
 
 
@@ -43,7 +44,9 @@ function App() {
       <Route path="/paciente/agendar" element={<RotaProtegida><Agendar /></RotaProtegida>} /> 
 
       <Route path="/clinica/painel" element={<RotaProtegida><PainelClinica /></RotaProtegida>} />
-      <Route path="/clinica/profissionais" element={<RotaProtegida><ProfissionaisClinica /></RotaProtegida>} />  
+      <Route path="/clinica/profissionais" element={<RotaProtegida><ProfissionaisClinica /></RotaProtegida>} />
+      <Route path="/clinica/pacientes" element={<RotaProtegida><Pacientes /></RotaProtegida>} />
+
     </Routes>
     </>
   )

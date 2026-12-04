@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router"
-import { Home, Users, ClipboardList, BarChart3, Megaphone, Settings, LogOut } from "lucide-react"
+import { Home, Users, UserRound, ClipboardList, BarChart3, Megaphone, Settings, LogOut } from "lucide-react"
 import { removerToken } from "@/lib/auth"
 
 function SidebarClinica() {
@@ -37,6 +37,11 @@ function SidebarClinica() {
         <Link to="/clinica/profissionais" className={classeLink("/clinica/profissionais")}>
           <Users className="h-5 w-5" />
           Profissionais
+        </Link>
+          
+        <Link to="/clinica/pacientes" className={classeLink("/clinica/pacientes")}>
+          <UserRound className="h-5 w-5" />
+          Pacientes
         </Link>
         <Link to="/clinica/acompanhamento" className={classeLink("/clinica/acompanhamento")}>
           <ClipboardList className="h-5 w-5" />
