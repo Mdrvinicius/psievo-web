@@ -5,16 +5,19 @@ import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth"
 import { addDays, format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { toast } from "sonner"
-import { useSearchParams } from "react-router"
+
 
 type ProfissionalVinculado = {
-  id_vinculo: string
+  id_vinculo: string | null
   status: string
   id_profissional: string
   nome: string
   registro: string
   rqe: string | null
   profissao: string
+  id_clinica: string | null
+  nome_clinica: string | null
+  origem: string
 }
 
 function Agendar() {
@@ -22,16 +25,13 @@ function Agendar() {
   const [cargo, setCargo] = useState("")
 
   const [profissionais, setProfissionais] = useState<ProfissionalVinculado[]>([])
-  const [searchParams] = useSearchParams()                              // <-- NOVO
-  const profissionalDaUrl = searchParams.get("profissional") || ""     // <-- NOVO
-  const [idProfissional, setIdProfissional] = useState(profissionalDaUrl) 
+  
+  
+  const [escolhaIndex, setEscolhaIndex] = useState("")   // <-- índice da entrada escolhida no dropdown
 
   const [data, setData] = useState("")
   const [horarios, setHorarios] = useState<{ hora_inicio: string; hora_fim: string; disponivel: boolean }[]>([])
- 
   const [horarioSel, setHorarioSel] = useState<{ hora_inicio: string; hora_fim: string } | null>(null)
-
-  
 
   // usuário (pro topo)
   useEffect(() => {
@@ -61,6 +61,9 @@ function Agendar() {
     carregarProfissionais()
   }, [])
 
+  // a entrada escolhida no dropdown (ou null)
+  const escolha = escolhaIndex !== "" ? profissionais[Number(escolhaIndex)] : null
+
   // próximas 14 datas
   const proximasDatas = Array.from({ length: 14 }, (_, i) => {
     const d = addDays(new Date(), i)
@@ -72,50 +75,66 @@ function Agendar() {
 
   // busca dos horários (função reutilizável)
   async function recarregarHorarios() {
-    if (!idProfissional || !data) {
+    if (!escolha || !data) {
       setHorarios([])
-      
       return
     }
     try {
-      const resposta = await apiFetch(
-        `http://localhost:3000/agendamento/horarios?idProfissional=${idProfissional}&data=${data}`
-      )
+      // monta a URL: sempre idProfissional + data; idClinica só quando for via clínica
+      let url = `http://localhost:3000/agendamento/horarios?idProfissional=${escolha.id_profissional}&data=${data}`
+      if (escolha.id_clinica) {
+        url += `&idClinica=${escolha.id_clinica}`
+      }
+
+      const resposta = await apiFetch(url)
       if (!resposta.ok) {
         setHorarios([])
-        
         return
       }
       const dados = await resposta.json()
       setHorarios(Array.isArray(dados) ? dados : [])
-      
     } catch {
       setHorarios([])
-      
     }
   }
 
-  // recarrega os horários quando profissional ou data mudam
+  // recarrega os horários quando a escolha ou a data mudam
   useEffect(() => {
     recarregarHorarios()
     setHorarioSel(null)
-  }, [idProfissional, data])
+  }, [escolhaIndex, data])
 
   async function solicitarAgendamento() {
+    if (!escolha) {
+      toast.error("Escolha um profissional.")
+      return
+    }
     if (!horarioSel) {
       toast.error("Escolha um horário.")
       return
     }
 
     try {
+      // monta o corpo: idClinica só quando for via clínica
+      const corpo: {
+        idProfissional: string
+        data: string
+        horaInicio: string
+        horaFim: string
+        idClinica?: string
+      } = {
+        idProfissional: escolha.id_profissional,
+        data: data,
+        horaInicio: horarioSel.hora_inicio,
+        horaFim: horarioSel.hora_fim,
+      }
+      if (escolha.id_clinica) {
+        corpo.idClinica = escolha.id_clinica
+      }
+
       const resposta = await apiFetch("http://localhost:3000/agendamento", {
         method: "POST",
-        body: JSON.stringify({
-          idProfissional: idProfissional,
-          data: data,
-          horaInicio: horarioSel.hora_inicio,
-          horaFim: horarioSel.hora_fim,
-        }),
+        body: JSON.stringify(corpo),
       })
 
       if (!resposta.ok) {
@@ -155,14 +174,15 @@ function Agendar() {
             <div>
               <label className="block text-sm font-bold text-ink">1. Profissional</label>
               <select
-                value={idProfissional}
-                onChange={(e) => setIdProfissional(e.target.value)}
+                value={escolhaIndex}
+                onChange={(e) => setEscolhaIndex(e.target.value)}
                 className="mt-2 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
               >
                 <option value="">Selecione um profissional...</option>
-                {profissionais.map((prof) => (
-                  <option key={prof.id_profissional} value={prof.id_profissional}>
+                {profissionais.map((prof, index) => (
+                  <option key={index} value={index}>
                     {prof.nome} - {prof.profissao === "PSICOLOGO" ? "Psicólogo" : "Psiquiatra"}
+                    {prof.origem === "CLINICA" ? ` (${prof.nome_clinica})` : " (Autônomo)"}
                   </option>
                 ))}
               </select>
@@ -174,7 +194,7 @@ function Agendar() {
               <select
                 value={data}
                 onChange={(e) => setData(e.target.value)}
-                disabled={!idProfissional}
+                disabled={!escolha}
                 className="mt-2 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm disabled:opacity-50"
               >
                 <option value="">Selecione uma data...</option>
@@ -185,7 +205,7 @@ function Agendar() {
             </div>
 
             {/* Passo 3: Horários */}
-            {idProfissional && data && (
+            {escolha && data && (
               <div className="mt-5">
                 <label className="block text-sm font-bold text-ink">3. Horários disponíveis</label>
 

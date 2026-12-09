@@ -12,6 +12,11 @@ const estilos: Record<string, { classe: string; texto: string }> = {
   INATIVO:     { classe: "bg-line text-ink",     texto: "Inativo" },   
   CANCELADA:   { classe: "bg-error-soft text-error",     texto: "Cancelada" },
     REALIZADO:   { classe: "bg-sky/20 text-navy", texto: "Realizado" },
+
+  PAGO:         { classe: "bg-success-soft text-success", texto: "Pago" },       // <-- NOVO
+  CANCELADO:    { classe: "bg-error-soft text-error", texto: "Cancelado" },      // <-- NOVO
+  REEMBOLSADO:  { classe: "bg-line text-ink", texto: "Reembolsado" },   
+  FALTA:       { classe: "bg-warning-soft text-warning", texto: "Falta" },
 }
 
 function StatusTag({ status }: Props) {
