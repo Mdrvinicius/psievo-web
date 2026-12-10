@@ -8,7 +8,9 @@ import RotaProtegida from "@/components/RotaProtegida"
 
 import Painel from "./pages/profissional/Painel"
 import Solicitacoes from "@/pages/profissional/Solicitacoes"
-import Disponibilidade from "@/pages/profissional/Disponibilidade" 
+import Disponibilidade from "@/pages/profissional/Disponibilidade"
+import PacientesProfissional from "@/pages/profissional/Pacientes"
+import DetalhesPacienteProfissional from "@/pages/profissional/DetalhesPaciente" 
 
 import PainelPaciente from "@/pages/paciente/Painel"
 import Profissionais from "@/pages/paciente/Profissionais"
@@ -39,6 +41,8 @@ function App() {
       <Route path="/profissional/solicitacoes" element={<RotaProtegida><Solicitacoes /></RotaProtegida>} />
       <Route path="/profissional/disponibilidade" element={<RotaProtegida><Disponibilidade /></RotaProtegida>} />
       <Route path="/profissional/agenda" element={<RotaProtegida><Agenda /></RotaProtegida>} />
+      <Route path="/profissional/pacientes" element={<RotaProtegida><PacientesProfissional /></RotaProtegida>} />
+      <Route path="/profissional/pacientes/:id" element={<RotaProtegida><DetalhesPacienteProfissional /></RotaProtegida>} />
 
       <Route path="/paciente/painel" element={<RotaProtegida><PainelPaciente /></RotaProtegida>} />  
       <Route path="/paciente/profissionais" element={<RotaProtegida><Profissionais /></RotaProtegida>} />

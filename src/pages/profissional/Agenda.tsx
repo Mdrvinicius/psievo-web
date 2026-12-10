@@ -25,6 +25,10 @@ function Agenda() {
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [diaFiltro, setDiaFiltro] = useState(""); // <-- NOVO: "" = hoje pra frente; data = só aquele dia
   const [detalhe, setDetalhe] = useState<Agendamento | null>(null); // <-- NOVO: a consulta aberta no modal
+  const [modalReagendar, setModalReagendar] = useState(false)   // <-- NOVO
+  const [dataReag, setDataReag] = useState("")                  // <-- NOVO: nova data
+  const [horariosReag, setHorariosReag] = useState<{ hora_inicio: string; hora_fim: string; disponivel: boolean }[]>([])   // <-- NOVO
+  const [horarioReagSel, setHorarioReagSel] = useState<{ hora_inicio: string; hora_fim: string } | null>(null)   // <-- NOVO
 
   // usuário (pro topo)
   useEffect(() => {
@@ -99,6 +103,101 @@ function Agenda() {
       toast.error("Não foi possível conectar ao servidor.");
     }
   }
+
+  async function marcarFalta() {
+  if (!detalhe) return
+  try {
+    const resposta = await apiFetch(`http://localhost:3000/agendamento/${detalhe.id}/faltar`, {
+      method: "PATCH",
+    })
+    if (!resposta.ok) {
+      const dados = await resposta.json()
+      toast.error(dados.message || "Não foi possível registrar a falta.")
+      return
+    }
+    toast.success("Falta registrada.")
+    setDetalhe(null)
+    carregarAgenda()
+  } catch {
+    toast.error("Não foi possível conectar ao servidor.")
+  }
+}
+
+async function cancelarAtendimento() {
+  if (!detalhe) return
+  try {
+    const resposta = await apiFetch(`http://localhost:3000/agendamento/${detalhe.id}/cancelar`, {
+      method: "PATCH",
+    })
+    if (!resposta.ok) {
+      const dados = await resposta.json()
+      toast.error(dados.message || "Não foi possível cancelar.")
+      return
+    }
+    toast.success("Atendimento cancelado.")
+    setDetalhe(null)
+    carregarAgenda()
+  } catch {
+    toast.error("Não foi possível conectar ao servidor.")
+  }
+}
+
+async function carregarHorariosReag() {
+  if (!detalhe || !dataReag) {
+    setHorariosReag([])
+    return
+  }
+  try {
+    const url = `http://localhost:3000/agendamento/meus-horarios?data=${dataReag}&ignorar=${detalhe.id}`
+    const resposta = await apiFetch(url)
+    if (!resposta.ok) {
+      setHorariosReag([])
+      return
+    }
+    const dados = await resposta.json()
+    setHorariosReag(Array.isArray(dados) ? dados : [])
+  } catch {
+    setHorariosReag([])
+  }
+}
+
+useEffect(() => {
+  carregarHorariosReag()
+  setHorarioReagSel(null)
+}, [dataReag])
+
+const proximasDatas = Array.from({ length: 14 }, (_, i) => {
+  const d = addDays(new Date(), i)
+  return { valor: format(d, "yyyy-MM-dd"), label: format(d, "EEEE - dd/MM/yyyy", { locale: ptBR }) }
+})
+
+async function confirmarReagendamento() {
+  if (!detalhe || !horarioReagSel) return
+
+  try {
+    const resposta = await apiFetch(`http://localhost:3000/agendamento/${detalhe.id}/reagendar`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        data: dataReag,
+        horaInicio: horarioReagSel.hora_inicio,
+        horaFim: horarioReagSel.hora_fim,
+      }),
+    })
+
+    if (!resposta.ok) {
+      const dados = await resposta.json()
+      toast.error(dados.message || "Não foi possível reagendar.")
+      return
+    }
+
+    toast.success("Consulta reagendada!")
+    setModalReagendar(false)
+    setDetalhe(null)        // fecha também o modal de detalhes
+    carregarAgenda()        // recarrega a agenda
+  } catch {
+    toast.error("Não foi possível conectar ao servidor.")
+  }
+}
 
   return (
     <div className="flex min-h-svh bg-appbg">
@@ -244,7 +343,7 @@ function Agenda() {
       {/* Modal Detalhes do atendimento */}
       {detalhe && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl rounded-xl bg-white shadow-lg">
+          <div className="w-full max-w-3xl rounded-xl bg-white shadow-lg">
             {/* Cabeçalho */}
             <div className="flex items-center justify-between border-b border-line p-5">
               <h3 className="text-lg font-bold text-ink">
@@ -326,12 +425,26 @@ function Agenda() {
                 </button>
                 <button
                   type="button"
+                  onClick={marcarFalta}
+                  className="rounded-lg border border-warning px-4 py-2 text-sm font-medium text-warning hover:bg-warning-soft"
+                >
+                  Faltou
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                  setDataReag("")
+                  setHorarioReagSel(null)
+                  setHorariosReag([])
+                  setModalReagendar(true)
+                }}
                   className="rounded-lg border border-azure px-4 py-2 text-sm font-medium text-azure hover:bg-appbg"
                 >
                   Reagendar
                 </button>
                 <button
                   type="button"
+                  onClick={cancelarAtendimento}
                   className="rounded-lg border border-error px-4 py-2 text-sm font-medium text-error hover:bg-error-soft"
                 >
                   Cancelar Atendimento
@@ -341,6 +454,88 @@ function Agenda() {
           </div>
         </div>
       )}
+
+      {/* Modal Reagendar */}
+{modalReagendar && detalhe && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-lg rounded-xl bg-white shadow-lg">
+      <div className="flex items-center justify-between border-b border-line p-5">
+        <h3 className="text-lg font-bold text-ink">Reagendar consulta</h3>
+        <button type="button" onClick={() => setModalReagendar(false)} className="rounded-lg p-1 text-muted hover:bg-appbg">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="p-5">
+        <p className="text-sm text-muted">
+          Reagendando a consulta de {detalhe.nome_paciente}.
+        </p>
+
+        {/* Nova data */}
+        <div className="mt-4">
+          <label className="block text-sm font-bold text-ink">Nova data</label>
+          <select
+            value={dataReag}
+            onChange={(e) => setDataReag(e.target.value)}
+            className="mt-2 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+          >
+            <option value="">Selecione uma data...</option>
+            {proximasDatas.map((d) => (
+              <option key={d.valor} value={d.valor}>{d.label}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Horários */}
+        {dataReag && (
+          <div className="mt-4">
+            <label className="block text-sm font-bold text-ink">Novo horário</label>
+            {horariosReag.length === 0 ? (
+              <p className="mt-2 rounded-lg bg-appbg p-4 text-sm text-muted">Nenhum horário nesse dia.</p>
+            ) : (
+              <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {horariosReag.map((h) => {
+                  const sel = horarioReagSel?.hora_inicio === h.hora_inicio
+                  return (
+                    <button
+                      key={h.hora_inicio}
+                      type="button"
+                      disabled={!h.disponivel}
+                      onClick={() => setHorarioReagSel({ hora_inicio: h.hora_inicio, hora_fim: h.hora_fim })}
+                      className={`rounded-lg border px-2 py-1.5 text-sm ${
+                        !h.disponivel
+                          ? "cursor-not-allowed border-line bg-appbg text-muted"
+                          : sel
+                            ? "border-azure bg-azure text-white"
+                            : "border-line bg-white text-ink hover:border-azure"
+                      }`}
+                    >
+                      {h.hora_inicio}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-end gap-3 border-t border-line p-5">
+        <button type="button" onClick={() => setModalReagendar(false)} className="rounded-lg border border-azure px-4 py-2 text-sm font-medium text-azure hover:bg-appbg">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onClick={confirmarReagendamento}   // <-- NOVO
+          disabled={!horarioReagSel}
+          className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal disabled:opacity-50"
+        >
+          Confirmar reagendamento
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
