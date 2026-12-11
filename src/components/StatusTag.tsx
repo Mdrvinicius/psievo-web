@@ -18,6 +18,8 @@ const estilos: Record<string, { classe: string; texto: string }> = {
   FALTA:       { classe: "bg-warning-soft text-warning", texto: "Falta" },
   COM_ACESSO:  { classe: "bg-success-soft text-success", texto: "Vinculado" },   // <-- NOVO
   SEM_ACESSO:  { classe: "bg-sky/20 text-navy", texto: "Gerado" },  
+  REAGENDAMENTO: { classe: "bg-sky/20 text-navy", texto: "Reagendamento" },   // <-- NOVO
+  CANCELAMENTO:  { classe: "bg-error-soft text-error", texto: "Cancelamento" }, 
 }
 
 function StatusTag({ status }: Props) {

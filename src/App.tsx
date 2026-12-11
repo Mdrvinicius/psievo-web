@@ -10,21 +10,27 @@ import Painel from "./pages/profissional/Painel"
 import Solicitacoes from "@/pages/profissional/Solicitacoes"
 import Disponibilidade from "@/pages/profissional/Disponibilidade"
 import PacientesProfissional from "@/pages/profissional/Pacientes"
+import Agenda from "@/pages/profissional/Agenda"
 import DetalhesPacienteProfissional from "@/pages/profissional/DetalhesPaciente"
 import Prontuario from "@/pages/profissional/Prontuario"
 import ProntuarioDetalhe from "@/pages/profissional/ProntuarioDetalhe"
 import NovaEvolucao from "@/pages/profissional/NovaEvolucao"
+import Avisos from "@/pages/profissional/Avisos" 
 
 import PainelPaciente from "@/pages/paciente/Painel"
 import Profissionais from "@/pages/paciente/Profissionais"
-import Agendar from "@/pages/paciente/Agendar" 
-import Agenda from "@/pages/profissional/Agenda" 
+import Agendar from "@/pages/paciente/Agendar"
+import MeusAgendamentos from "@/pages/paciente/MeusAgendamentos"
+import AvisosPaciente from "@/pages/paciente/Avisos" 
+
+
 
 
 import PainelClinica from "@/pages/clinica/Painel"
 import ProfissionaisClinica from "./pages/clinica/Profissionais"
 import Pacientes from "@/pages/clinica/Pacientes"
-import DetalhesPaciente from "@/pages/clinica/DetalhesPaciente" 
+import DetalhesPaciente from "@/pages/clinica/DetalhesPaciente"
+import Acompanhamento from "@/pages/clinica/Acompanhamento"
 
 
 
@@ -49,15 +55,21 @@ function App() {
       <Route path="/profissional/prontuario" element={<RotaProtegida><Prontuario /></RotaProtegida>} />
       <Route path="/profissional/prontuario/:idPaciente" element={<RotaProtegida><ProntuarioDetalhe /></RotaProtegida>} />
       <Route path="/profissional/prontuario/:idPaciente/nova-evolucao" element={<RotaProtegida><NovaEvolucao /></RotaProtegida>} />
+      <Route path="/profissional/avisos" element={<RotaProtegida><Avisos /></RotaProtegida>} />
+      
 
       <Route path="/paciente/painel" element={<RotaProtegida><PainelPaciente /></RotaProtegida>} />  
       <Route path="/paciente/profissionais" element={<RotaProtegida><Profissionais /></RotaProtegida>} />
-      <Route path="/paciente/agendar" element={<RotaProtegida><Agendar /></RotaProtegida>} /> 
+      <Route path="/paciente/agendar" element={<RotaProtegida><Agendar /></RotaProtegida>} />
+      <Route path="/paciente/agendamentos" element={<RotaProtegida><MeusAgendamentos /></RotaProtegida>} />
+      <Route path="/paciente/avisos" element={<RotaProtegida><AvisosPaciente /></RotaProtegida>} />
+       
 
       <Route path="/clinica/painel" element={<RotaProtegida><PainelClinica /></RotaProtegida>} />
       <Route path="/clinica/profissionais" element={<RotaProtegida><ProfissionaisClinica /></RotaProtegida>} />
       <Route path="/clinica/pacientes" element={<RotaProtegida><Pacientes /></RotaProtegida>} />
       <Route path="/clinica/pacientes/:id" element={<RotaProtegida><DetalhesPaciente /></RotaProtegida>} />
+      <Route path="/clinica/acompanhamento" element={<RotaProtegida><Acompanhamento /></RotaProtegida>} />
 
     </Routes>
     </>

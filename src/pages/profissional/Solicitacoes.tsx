@@ -6,6 +6,8 @@ import { apiFetch } from "@/lib/auth"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
+import StatusTag from "@/components/StatusTag" 
+
 
 type SolicitacaoVinculo = {
   id: string
@@ -22,10 +24,24 @@ type AgendamentoPendente = {   // <-- NOVO
   nome_paciente: string
 }
 
+type SolicitacaoAgendamento = {   // <-- NOVO
+  id: string
+  tipo: string                    // "REAGENDAMENTO" | "CANCELAMENTO"
+  nova_data: string | null
+  nova_hora_inicio: string | null
+  nova_hora_fim: string | null
+  criado_em: string
+  id_agendamento: string
+  data_atual: string
+  hora_atual: string
+  nome_paciente: string
+}
+
 function Solicitacoes() {
   const [aba, setAba] = useState<"vinculos" | "agendamentos">("vinculos")
   const [vinculos, setVinculos] = useState<SolicitacaoVinculo[]>([])
   const [agendamentos, setAgendamentos] = useState<AgendamentoPendente[]>([])
+  const [solicitacoesAg, setSolicitacoesAg] = useState<SolicitacaoAgendamento[]>([]) 
 
   useEffect(() => {
     async function carregarVinculos() {
@@ -127,6 +143,47 @@ async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
   } catch {
     toast.error("Não foi possível conectar ao servidor.")
   }
+}
+
+async function carregarSolicitacoesAg() {
+  try {
+    const resposta = await apiFetch("http://localhost:3000/agendamento/solicitacoes")
+    if (!resposta.ok) return
+    const dados = await resposta.json()
+    setSolicitacoesAg(Array.isArray(dados) ? dados : [])
+  } catch {
+    // falhou: deixa vazio
+  }
+}
+useEffect(() => {
+  carregarSolicitacoesAg()
+}, [])
+
+async function responderSolicitacaoAg(id: string, acao: "ACEITAR" | "RECUSAR") {
+  try {
+    const resposta = await apiFetch(`http://localhost:3000/agendamento/solicitacoes/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ acao: acao }),
+    })
+    if (!resposta.ok) {
+      const dados = await resposta.json()
+      toast.error(dados.message || "Não foi possível responder.")
+      return
+    }
+    toast.success(acao === "ACEITAR" ? "Solicitação aceita!" : "Solicitação recusada.")
+    carregarSolicitacoesAg()   // recarrega: a respondida some
+    carregarAgendamentos()     // recarrega os pendentes também (um aceite pode mexer na agenda)
+  } catch {
+    toast.error("Não foi possível conectar ao servidor.")
+  }
+}
+
+function formatarData(valor: string | null): string {
+  if (!valor) return "—"
+  const somenteData = valor.split(" ")[0].split("T")[0]
+  const d = new Date(somenteData + "T00:00:00")
+  if (isNaN(d.getTime())) return "—"
+  return format(d, "dd/MM/yyyy", { locale: ptBR })
 }
 
   return (
@@ -271,7 +328,54 @@ async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
         ))}
       </div>
     )}
+    {/* Solicitações de reagendamento/cancelamento */}
+{solicitacoesAg.length > 0 && (
+  <div className="mt-6 flex flex-col gap-3">
+    <h4 className="text-sm font-bold text-ink">Solicitações de alteração</h4>
+
+    {solicitacoesAg.map((sol) => (
+      <div key={sol.id} className="rounded-lg border border-line p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <StatusTag status={sol.tipo} />
+              <p className="text-sm font-bold text-ink">{sol.nome_paciente}</p>
+            </div>
+
+            {sol.tipo === "REAGENDAMENTO" ? (
+              <p className="mt-1 text-xs text-muted">
+                De {formatarData(sol.data_atual)} às {sol.hora_atual} → para {formatarData(sol.nova_data)} às {sol.nova_hora_inicio}
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-muted">
+                Cancelar a consulta de {formatarData(sol.data_atual)} às {sol.hora_atual}
+              </p>
+            )}
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => responderSolicitacaoAg(sol.id, "ACEITAR")}
+              className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
+            >
+              Aceitar
+            </button>
+            <button
+              type="button"
+              onClick={() => responderSolicitacaoAg(sol.id, "RECUSAR")}
+              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-appbg"
+            >
+              Recusar
+            </button>
+          </div>
+        </div>
+      </div>
+    ))}
   </div>
+)}
+  </div>
+  
 )}
         </main>
       </div>
