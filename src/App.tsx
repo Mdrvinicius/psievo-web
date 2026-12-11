@@ -16,6 +16,7 @@ import Prontuario from "@/pages/profissional/Prontuario"
 import ProntuarioDetalhe from "@/pages/profissional/ProntuarioDetalhe"
 import NovaEvolucao from "@/pages/profissional/NovaEvolucao"
 import Avisos from "@/pages/profissional/Avisos" 
+import Relatorios from "@/pages/profissional/Relatorios" 
 
 import PainelPaciente from "@/pages/paciente/Painel"
 import Profissionais from "@/pages/paciente/Profissionais"
@@ -56,6 +57,7 @@ function App() {
       <Route path="/profissional/prontuario/:idPaciente" element={<RotaProtegida><ProntuarioDetalhe /></RotaProtegida>} />
       <Route path="/profissional/prontuario/:idPaciente/nova-evolucao" element={<RotaProtegida><NovaEvolucao /></RotaProtegida>} />
       <Route path="/profissional/avisos" element={<RotaProtegida><Avisos /></RotaProtegida>} />
+      <Route path="/profissional/relatorios" element={<RotaProtegida><Relatorios /></RotaProtegida>} />
       
 
       <Route path="/paciente/painel" element={<RotaProtegida><PainelPaciente /></RotaProtegida>} />  
