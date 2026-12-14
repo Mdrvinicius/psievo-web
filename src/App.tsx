@@ -24,14 +24,15 @@ import Agendar from "@/pages/paciente/Agendar"
 import MeusAgendamentos from "@/pages/paciente/MeusAgendamentos"
 import AvisosPaciente from "@/pages/paciente/Avisos" 
 
-
-
-
 import PainelClinica from "@/pages/clinica/Painel"
 import ProfissionaisClinica from "./pages/clinica/Profissionais"
 import Pacientes from "@/pages/clinica/Pacientes"
 import DetalhesPaciente from "@/pages/clinica/DetalhesPaciente"
 import Acompanhamento from "@/pages/clinica/Acompanhamento"
+import RelatoriosClinica from "@/pages/clinica/Relatorios"
+import AvisosClinica from "@/pages/clinica/Avisos" 
+
+import Landing from "@/pages/acesso/landing/Landing"
 
 
 
@@ -42,7 +43,10 @@ function App() {
     <>
     <Toaster position="bottom-right" richColors />
     <Routes>
-      <Route path="/" element={<Login />} />
+
+       <Route path="/" element={<Landing />} />  
+
+      <Route path="/login" element={<Login />} />
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/recuperar-senha" element={<RecuperarSenha />} />
       <Route path="/trocar-senha" element={<CriarNovaSenha />} />   
@@ -72,6 +76,9 @@ function App() {
       <Route path="/clinica/pacientes" element={<RotaProtegida><Pacientes /></RotaProtegida>} />
       <Route path="/clinica/pacientes/:id" element={<RotaProtegida><DetalhesPaciente /></RotaProtegida>} />
       <Route path="/clinica/acompanhamento" element={<RotaProtegida><Acompanhamento /></RotaProtegida>} />
+      <Route path="/clinica/relatorios" element={<RotaProtegida><RelatoriosClinica /></RotaProtegida>} />
+      <Route path="/clinica/avisos" element={<RotaProtegida><AvisosClinica /></RotaProtegida>} />
+      
 
     </Routes>
     </>

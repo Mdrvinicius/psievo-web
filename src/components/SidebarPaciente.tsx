@@ -18,7 +18,7 @@ function SidebarPaciente() {
   function sair() {
     // <-- NOVO
     removerToken();
-    navigate("/");
+    navigate("/login");
   }
 
   return (

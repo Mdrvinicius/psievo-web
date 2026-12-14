@@ -411,7 +411,7 @@ async function handleCadastro() {
 
                 <p className="mt-4 text-center text-sm text-muted">
                     Já tem conta?{" "}
-                    <Link to="/" className="text-azure hover:underline">
+                    <Link to="/login" className="text-azure hover:underline">
                         Entrar
                     </Link>
                 </p>

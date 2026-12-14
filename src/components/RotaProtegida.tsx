@@ -3,7 +3,7 @@ import { estaLogado } from "@/lib/auth"
 
 function RotaProtegida({ children }: { children: React.ReactNode }) {
   if (!estaLogado()) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/login" replace />
   }
 
   return children

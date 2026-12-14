@@ -1,4 +1,4 @@
-import { Link, useLocation, Navigate, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   Home,
   Calendar,
@@ -7,7 +7,6 @@ import {
   Users,
   ClipboardList,
   Megaphone,
-  Wallet,
   BarChart3,
   Settings,
   LogOut,
@@ -30,7 +29,7 @@ function SidebarProfissional() {
   function sair() {
     // <-- NOVO
     removerToken();
-    navigate("/");
+    navigate("/login");
   }
 
   return (
@@ -96,13 +95,7 @@ function SidebarProfissional() {
 
         <div className="my-2 border-t border-line" />
 
-        <Link
-          to="/profissional/pagamentos"
-          className={classeLink("/profissional/pagamentos")}
-        >
-          <Wallet className="h-5 w-5" />
-          Pagamentos
-        </Link>
+        
         <Link
           to="/profissional/relatorios"
           className={classeLink("/profissional/relatorios")}

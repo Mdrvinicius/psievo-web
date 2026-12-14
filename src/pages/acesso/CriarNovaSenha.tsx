@@ -89,7 +89,7 @@ function CriarNovaSenha() {
         </button>
 
         <p className="mt-4 text-center text-sm">
-          <Link to="/" className="text-azure hover:underline">
+          <Link to="/login" className="text-azure hover:underline">
             ← Voltar para o login
           </Link>
         </p>

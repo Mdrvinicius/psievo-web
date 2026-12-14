@@ -5,6 +5,7 @@ import SidebarProfissional from "@/components/SidebarProfissional";
 import TopbarProfissional from "@/components/TopbarProfissional";
 import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth";
 import { FileText } from "lucide-react";
+import { toast } from "sonner"   
 
 type OrigemFin = {
   origem: string;
@@ -120,6 +121,30 @@ function Relatorios() {
     carregarAtendimento();
   }, [mes]);
 
+  async function exportarPDF() {
+  // escolhe o endpoint conforme a aba ativa
+  const tipo = aba === "financeiro" ? "financeiro" : "atendimento"
+
+  try {
+    const resposta = await apiFetch(`http://localhost:3000/relatorios/${tipo}/pdf?mes=${mes}`)
+    if (!resposta.ok) {
+      toast.error("Não foi possível gerar o PDF.")
+      return
+    }
+
+    // o retorno é um arquivo binário (blob), não JSON
+    const blob = await resposta.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `relatorio-${tipo}.pdf`
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    toast.error("Não foi possível conectar ao servidor.")
+  }
+}
+
   return (
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
@@ -152,6 +177,7 @@ function Relatorios() {
 
               <button
                 type="button"
+                onClick={exportarPDF}
                 className="flex items-center gap-2 rounded-lg border border-azure px-4 py-2 text-sm font-medium text-azure hover:bg-appbg"
               >
                 <FileText className="h-4 w-4" />

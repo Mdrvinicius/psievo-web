@@ -9,7 +9,7 @@ function SidebarClinica() {
 
   function sair() {
     removerToken()
-    navigate("/")
+    navigate("/login")
   }
 
   function classeLink(rota: string) {

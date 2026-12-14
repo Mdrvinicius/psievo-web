@@ -57,7 +57,7 @@ function RecuperarSenha() {
         {mensagem && <p className="mt-4 text-sm text-green-700">{mensagem}</p>}   {/* <-- NOVO */}
 
         <p className="mt-4 text-center text-sm">
-          <Link to="/" className="text-azure hover:underline">
+          <Link to="/login" className="text-azure hover:underline">
             ← Voltar para o login
           </Link>
         </p>
