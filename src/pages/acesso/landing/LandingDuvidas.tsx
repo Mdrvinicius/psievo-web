@@ -40,6 +40,7 @@ export default function LandingDuvidas() {
                 <button
                   type="button"
                   onClick={() => setAberta(estaAberta ? null : i)}
+                  aria-expanded={estaAberta}
                   className="flex w-full items-center justify-between gap-4 py-5 text-left"
                 >
                   <span className="text-base font-medium text-navy">{item.pergunta}</span>
