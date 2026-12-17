@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { Link, useParams, useNavigate } from "react-router"
 import { format, differenceInYears } from "date-fns"
@@ -78,7 +79,7 @@ function DetalhesPaciente() {
   // dados do paciente (cabeçalho)
   async function recarregarPaciente() {
     try {
-      const resposta = await apiFetch(`http://localhost:3000/profissionais/pacientes/${id}`)
+      const resposta = await apiFetch(`${API_URL}/profissionais/pacientes/${id}`)
       if (!resposta.ok) return
       const dados = await resposta.json()
       setPaciente(dados)
@@ -94,7 +95,7 @@ function DetalhesPaciente() {
   useEffect(() => {
     async function carregarResumo() {
       try {
-        const resposta = await apiFetch(`http://localhost:3000/profissionais/pacientes/${id}/resumo`)
+        const resposta = await apiFetch(`${API_URL}/profissionais/pacientes/${id}/resumo`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         setResumo(dados)
@@ -109,7 +110,7 @@ function DetalhesPaciente() {
   useEffect(() => {
     async function carregarConsultas() {
       try {
-        const resposta = await apiFetch(`http://localhost:3000/profissionais/pacientes/${id}/consultas`)
+        const resposta = await apiFetch(`${API_URL}/profissionais/pacientes/${id}/consultas`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         setConsultas(Array.isArray(dados) ? dados : [])
@@ -123,7 +124,7 @@ function DetalhesPaciente() {
   // pagamentos
   async function recarregarPagamentos() {
     try {
-      const resposta = await apiFetch(`http://localhost:3000/profissionais/pacientes/${id}/pagamentos`)
+      const resposta = await apiFetch(`${API_URL}/profissionais/pacientes/${id}/pagamentos`)
       if (!resposta.ok) return
       const dados = await resposta.json()
       setPagamentos(Array.isArray(dados.pagamentos) ? dados.pagamentos : [])
@@ -171,7 +172,7 @@ function DetalhesPaciente() {
 
   async function responderPagamento(idPagamento: string, acao: "PAGAR" | "CANCELAR" | "REEMBOLSAR") {
     try {
-      const resposta = await apiFetch(`http://localhost:3000/profissionais/pagamentos/${idPagamento}`, {
+      const resposta = await apiFetch(`${API_URL}/profissionais/pagamentos/${idPagamento}`, {
         method: "PATCH",
         body: JSON.stringify({ acao: acao }),
       })
@@ -195,7 +196,7 @@ function DetalhesPaciente() {
       return
     }
     try {
-      const resposta = await apiFetch(`http://localhost:3000/profissionais/pacientes/${id}/valor-consulta`, {
+      const resposta = await apiFetch(`${API_URL}/profissionais/pacientes/${id}/valor-consulta`, {
         method: "PATCH",
         body: JSON.stringify({ valor: numero }),
       })
@@ -214,7 +215,7 @@ function DetalhesPaciente() {
 
   async function desvincularPaciente() {
     try {
-      const resposta = await apiFetch(`http://localhost:3000/profissionais/pacientes/${id}/vinculo`, {
+      const resposta = await apiFetch(`${API_URL}/profissionais/pacientes/${id}/vinculo`, {
         method: "DELETE",
       })
       if (!resposta.ok) {

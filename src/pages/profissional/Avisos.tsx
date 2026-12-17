@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import SidebarProfissional from "@/components/SidebarProfissional"
 import TopbarProfissional from "@/components/TopbarProfissional"
@@ -40,7 +41,7 @@ function Avisos() {
   // lista de avisos (função reutilizável)
   async function carregarAvisos() {
     try {
-      const resposta = await apiFetch("http://localhost:3000/avisos")
+      const resposta = await apiFetch(`${API_URL}/avisos`)
       if (!resposta.ok) return
       const dados = await resposta.json()
       setAvisos(Array.isArray(dados) ? dados : [])
@@ -59,7 +60,7 @@ function Avisos() {
     }
 
     try {
-      const resposta = await apiFetch("http://localhost:3000/avisos", {
+      const resposta = await apiFetch(`${API_URL}/avisos`, {
         method: "POST",
         body: JSON.stringify({ titulo: titulo, conteudo: conteudo }),
       })
@@ -87,7 +88,7 @@ function Avisos() {
   }
 
   try {
-    const resposta = await apiFetch(`http://localhost:3000/avisos/${editando.id}`, {
+    const resposta = await apiFetch(`${API_URL}/avisos/${editando.id}`, {
       method: "PATCH",
       body: JSON.stringify({ titulo: editTitulo, conteudo: editConteudo }),
     })
@@ -107,7 +108,7 @@ function Avisos() {
 async function removerAviso() {
   if (!confirmarRemocao) return
   try {
-    const resposta = await apiFetch(`http://localhost:3000/avisos/${confirmarRemocao.id}`, {
+    const resposta = await apiFetch(`${API_URL}/avisos/${confirmarRemocao.id}`, {
       method: "DELETE",
     })
     if (!resposta.ok) {

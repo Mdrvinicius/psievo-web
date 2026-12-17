@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { Link, useSearchParams, useNavigate } from "react-router"
 import { useState } from "react"
 
@@ -22,7 +23,7 @@ function CriarNovaSenha() {
 
   // 2) enviar token + nova senha pro back
   try {
-    const resposta = await fetch("http://localhost:3000/auth/trocar-senha", {
+    const resposta = await fetch(`${API_URL}/auth/trocar-senha`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: token, novaSenha: novaSenha }),

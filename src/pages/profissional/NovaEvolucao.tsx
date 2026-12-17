@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { Link, useParams, useNavigate } from "react-router"
 import { format } from "date-fns"
@@ -50,7 +51,7 @@ function NovaEvolucao() {
   useEffect(() => {
     async function carregarPaciente() {
       try {
-        const resposta = await apiFetch(`http://localhost:3000/prontuarios/${idPaciente}`)
+        const resposta = await apiFetch(`${API_URL}/prontuarios/${idPaciente}`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         setPaciente(dados.paciente)
@@ -65,7 +66,7 @@ function NovaEvolucao() {
   useEffect(() => {
     async function carregarAtendimentos() {
       try {
-        const resposta = await apiFetch(`http://localhost:3000/prontuarios/${idPaciente}/atendimentos`)
+        const resposta = await apiFetch(`${API_URL}/prontuarios/${idPaciente}/atendimentos`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         setAtendimentos(Array.isArray(dados) ? dados : [])
@@ -97,7 +98,7 @@ function NovaEvolucao() {
         corpo.idAgendamento = idAgendamento
       }
 
-      const resposta = await apiFetch(`http://localhost:3000/prontuarios/${idPaciente}/evolucoes`, {
+      const resposta = await apiFetch(`${API_URL}/prontuarios/${idPaciente}/evolucoes`, {
         method: "POST",
         body: JSON.stringify(corpo),
       })

@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import { format, differenceInYears } from "date-fns";
@@ -116,7 +117,7 @@ function DetalhesPaciente() {
     async function carregarPaciente() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/clinica/pacientes/${id}`,
+          `${API_URL}/clinica/pacientes/${id}`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -132,7 +133,7 @@ function DetalhesPaciente() {
     async function carregarResumo() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/clinica/pacientes/${id}/resumo`,
+          `${API_URL}/clinica/pacientes/${id}/resumo`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -148,7 +149,7 @@ function DetalhesPaciente() {
     async function carregarConsultas() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/clinica/pacientes/${id}/consultas`,
+          `${API_URL}/clinica/pacientes/${id}/consultas`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -164,7 +165,7 @@ function DetalhesPaciente() {
     async function carregarPagamentos() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/clinica/pacientes/${id}/pagamentos`,
+          `${API_URL}/clinica/pacientes/${id}/pagamentos`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -224,7 +225,7 @@ function DetalhesPaciente() {
   ) {
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/clinica/pagamentos/${idPagamento}`,
+        `${API_URL}/clinica/pagamentos/${idPagamento}`,
         {
           method: "PATCH",
           body: JSON.stringify({ acao: acao }),
@@ -252,7 +253,7 @@ function DetalhesPaciente() {
   async function recarregarPagamentos() {
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/clinica/pacientes/${id}/pagamentos`,
+        `${API_URL}/clinica/pacientes/${id}/pagamentos`,
       );
       if (!resposta.ok) return;
       const dados = await resposta.json();
@@ -283,7 +284,7 @@ function DetalhesPaciente() {
   }
 
   try {
-    const resposta = await apiFetch(`http://localhost:3000/clinica/pacientes/${id}/valor-consulta`, {
+    const resposta = await apiFetch(`${API_URL}/clinica/pacientes/${id}/valor-consulta`, {
       method: "PATCH",
       body: JSON.stringify({ valor: numero }),
     })
@@ -305,7 +306,7 @@ function DetalhesPaciente() {
 async function carregarProfissionaisClinica() {
   try {
     const query = buscaProf.trim() ? `?busca=${buscaProf.trim()}` : ""
-    const resposta = await apiFetch(`http://localhost:3000/clinica/profissionais${query}`)
+    const resposta = await apiFetch(`${API_URL}/clinica/profissionais${query}`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setProfissionaisClinica(Array.isArray(dados) ? dados : [])
@@ -321,7 +322,7 @@ async function atribuirProfissional() {
   }
 
   try {
-    const resposta = await apiFetch(`http://localhost:3000/clinica/pacientes/${id}/atribuir`, {
+    const resposta = await apiFetch(`${API_URL}/clinica/pacientes/${id}/atribuir`, {
       method: "POST",
       body: JSON.stringify({ idProfissional: selecionado }),
     })
@@ -343,7 +344,7 @@ async function atribuirProfissional() {
 
 async function recarregarPaciente() {
   try {
-    const resposta = await apiFetch(`http://localhost:3000/clinica/pacientes/${id}`)
+    const resposta = await apiFetch(`${API_URL}/clinica/pacientes/${id}`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setPaciente(dados)
@@ -358,7 +359,7 @@ useEffect(() => {
 
 async function removerAtribuicao(idAtribuicao: string) {
   try {
-    const resposta = await apiFetch(`http://localhost:3000/clinica/atribuicoes/${idAtribuicao}`, {
+    const resposta = await apiFetch(`${API_URL}/clinica/atribuicoes/${idAtribuicao}`, {
       method: "DELETE",
     })
 
@@ -390,7 +391,7 @@ const profissionaisDasConsultas = Array.from(new Set(consultas.map((c) => c.nome
 
 async function desvincularPaciente() {
   try {
-    const resposta = await apiFetch(`http://localhost:3000/clinica/pacientes/${id}/vinculo`, {
+    const resposta = await apiFetch(`${API_URL}/clinica/pacientes/${id}/vinculo`, {
       method: "DELETE",
     })
 

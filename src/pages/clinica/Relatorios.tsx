@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { format, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -83,7 +84,7 @@ function Relatorios() {
     async function carregarFinanceiro() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/clinica/relatorios/financeiro?${filtroQuery()}`,
+          `${API_URL}/clinica/relatorios/financeiro?${filtroQuery()}`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -100,7 +101,7 @@ function Relatorios() {
     async function carregarAtendimento() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/clinica/relatorios/atendimento?${filtroQuery()}`,
+          `${API_URL}/clinica/relatorios/atendimento?${filtroQuery()}`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -127,7 +128,7 @@ function Relatorios() {
     const tipo = aba === "financeiro" ? "financeiro" : "atendimento";
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/clinica/relatorios/${tipo}/pdf?${filtroQuery()}`,
+        `${API_URL}/clinica/relatorios/${tipo}/pdf?${filtroQuery()}`,
       );
       if (!resposta.ok) {
         toast.error("Não foi possível gerar o PDF.");
@@ -149,7 +150,7 @@ function Relatorios() {
   useEffect(() => {
     async function carregarProfissionais() {
       try {
-        const resposta = await apiFetch("http://localhost:3000/clinica/profissionais");
+        const resposta = await apiFetch(`${API_URL}/clinica/profissionais`);
         if (!resposta.ok) return;
         const dados = await resposta.json();
         if (Array.isArray(dados)) setListaProfissionais(dados);

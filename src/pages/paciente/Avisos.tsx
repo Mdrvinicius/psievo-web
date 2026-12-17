@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
@@ -43,7 +44,7 @@ function Avisos() {
   useEffect(() => {
     async function carregarProfissionais() {
       try {
-        const resposta = await apiFetch("http://localhost:3000/vinculos/meus-profissionais")
+        const resposta = await apiFetch(`${API_URL}/vinculos/meus-profissionais`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         setProfissionais(Array.isArray(dados) ? dados : [])
@@ -58,7 +59,7 @@ function Avisos() {
   useEffect(() => {
     async function carregarAvisos() {
       try {
-        let url = "http://localhost:3000/avisos/meus"
+        let url = `${API_URL}/avisos/meus`
         if (filtroProf) {
           url += `?idProfissional=${filtroProf}`
         }

@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { Menu, Bell, User } from "lucide-react"
@@ -47,8 +48,8 @@ function Solicitacoes() {
     async function carregarVinculos() {
       try {
         const [respPaciente, respClinica] = await Promise.all([
-          apiFetch("http://localhost:3000/vinculos/solicitacoes"),
-          apiFetch("http://localhost:3000/vinculos/solicitacoes-clinica"),
+          apiFetch(`${API_URL}/vinculos/solicitacoes`),
+          apiFetch(`${API_URL}/vinculos/solicitacoes-clinica`),
         ])
 
         const dadosPaciente = respPaciente.ok ? await respPaciente.json() : []
@@ -85,8 +86,8 @@ function Solicitacoes() {
   // escolhe o endpoint conforme a origem
   const url =
     sol.origem === "clinica"
-      ? `http://localhost:3000/vinculos/clinica/${sol.id}/responder`
-      : `http://localhost:3000/vinculos/${sol.id}/responder`
+      ? `${API_URL}/vinculos/clinica/${sol.id}/responder`
+      : `${API_URL}/vinculos/${sol.id}/responder`
 
   try {
     const resposta = await apiFetch(url, {
@@ -112,7 +113,7 @@ function Solicitacoes() {
 
 async function carregarAgendamentos() {
   try {
-    const resposta = await apiFetch("http://localhost:3000/agendamento/pendentes")
+    const resposta = await apiFetch(`${API_URL}/agendamento/pendentes`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setAgendamentos(Array.isArray(dados) ? dados : [])
@@ -127,7 +128,7 @@ useEffect(() => {
 
 async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
   try {
-    const resposta = await apiFetch(`http://localhost:3000/agendamento/${id}/responder`, {
+    const resposta = await apiFetch(`${API_URL}/agendamento/${id}/responder`, {
       method: "PATCH",
       body: JSON.stringify({ acao: acao }),
     })
@@ -147,7 +148,7 @@ async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
 
 async function carregarSolicitacoesAg() {
   try {
-    const resposta = await apiFetch("http://localhost:3000/agendamento/solicitacoes")
+    const resposta = await apiFetch(`${API_URL}/agendamento/solicitacoes`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setSolicitacoesAg(Array.isArray(dados) ? dados : [])
@@ -161,7 +162,7 @@ useEffect(() => {
 
 async function responderSolicitacaoAg(id: string, acao: "ACEITAR" | "RECUSAR") {
   try {
-    const resposta = await apiFetch(`http://localhost:3000/agendamento/solicitacoes/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/agendamento/solicitacoes/${id}`, {
       method: "PATCH",
       body: JSON.stringify({ acao: acao }),
     })

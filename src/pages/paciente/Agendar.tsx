@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import SidebarPaciente from "@/components/SidebarPaciente"
 import TopbarPaciente from "@/components/TopbarPaciente"
@@ -49,7 +50,7 @@ function Agendar() {
   useEffect(() => {
     async function carregarProfissionais() {
       try {
-        const resposta = await apiFetch("http://localhost:3000/vinculos/meus-profissionais")
+        const resposta = await apiFetch(`${API_URL}/vinculos/meus-profissionais`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         const ativos = (Array.isArray(dados) ? dados : []).filter((p) => p.status === "ATIVO")
@@ -81,7 +82,7 @@ function Agendar() {
     }
     try {
       // monta a URL: sempre idProfissional + data; idClinica só quando for via clínica
-      let url = `http://localhost:3000/agendamento/horarios?idProfissional=${escolha.id_profissional}&data=${data}`
+      let url = `${API_URL}/agendamento/horarios?idProfissional=${escolha.id_profissional}&data=${data}`
       if (escolha.id_clinica) {
         url += `&idClinica=${escolha.id_clinica}`
       }
@@ -132,7 +133,7 @@ function Agendar() {
         corpo.idClinica = escolha.id_clinica
       }
 
-      const resposta = await apiFetch("http://localhost:3000/agendamento", {
+      const resposta = await apiFetch(`${API_URL}/agendamento`, {
         method: "POST",
         body: JSON.stringify(corpo),
       })

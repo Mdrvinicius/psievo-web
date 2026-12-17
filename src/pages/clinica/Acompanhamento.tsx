@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { format, subMonths, startOfWeek, addDays } from "date-fns"
 import { ptBR } from "date-fns/locale"
@@ -73,7 +74,7 @@ function Acompanhamento() {
   // lista — recarrega quando o mês muda
   async function carregarAcompanhamento() {
     try {
-      const resposta = await apiFetch(`http://localhost:3000/clinica/acompanhamento?mes=${mes}`)
+      const resposta = await apiFetch(`${API_URL}/clinica/acompanhamento?mes=${mes}`)
       if (!resposta.ok) return
       const dados = await resposta.json()
       setProfissionais(Array.isArray(dados) ? dados : [])
@@ -97,7 +98,7 @@ function Acompanhamento() {
 
   async function abrirDetalhes(idProfissional: string) {
     try {
-      const resposta = await apiFetch(`http://localhost:3000/clinica/profissionais/${idProfissional}`)
+      const resposta = await apiFetch(`${API_URL}/clinica/profissionais/${idProfissional}`)
       if (!resposta.ok) return
       const dados = await resposta.json()
       setDetalhe(dados)
@@ -109,7 +110,7 @@ function Acompanhamento() {
   async function encerrarVinculo() {
     if (!detalhe) return
     try {
-      const resposta = await apiFetch(`http://localhost:3000/clinica/profissionais/${detalhe.id}/vinculo`, {
+      const resposta = await apiFetch(`${API_URL}/clinica/profissionais/${detalhe.id}/vinculo`, {
         method: "DELETE",
       })
       if (!resposta.ok) {
@@ -147,7 +148,7 @@ function Acompanhamento() {
     if (!verAgenda) return
     try {
       const inicioStr = format(inicioSemana, "yyyy-MM-dd")
-      const resposta = await apiFetch(`http://localhost:3000/clinica/profissionais/${verAgenda.id}/agenda?inicio=${inicioStr}`)
+      const resposta = await apiFetch(`${API_URL}/clinica/profissionais/${verAgenda.id}/agenda?inicio=${inicioStr}`)
       if (!resposta.ok) return
       const dados = await resposta.json()
       setGrade(Array.isArray(dados.dias) ? dados.dias : [])

@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import SidebarClinica from "@/components/SidebarClinica"
 import TopbarClinica from "@/components/TopbarClinica"
@@ -51,7 +52,7 @@ function ProfissionaisClinica() {
   useEffect(() => {
     async function carregarProfissionais() {
       try {
-        const resposta = await apiFetch("http://localhost:3000/vinculos/clinica/meus-profissionais")
+        const resposta = await apiFetch(`${API_URL}/vinculos/clinica/meus-profissionais`)
         if (!resposta.ok) return
         const dados = await resposta.json()
         setProfissionais(Array.isArray(dados) ? dados : [])
@@ -70,7 +71,7 @@ function ProfissionaisClinica() {
     const ehCodigo = /^\d+$/.test(termo.trim())
     const query = ehCodigo ? `codigo=${termo.trim()}` : `nome=${termo.trim()}`
 
-    const resposta = await apiFetch(`http://localhost:3000/profissionais?${query}`)
+    const resposta = await apiFetch(`${API_URL}/profissionais?${query}`)
     if (!resposta.ok) return
     const dados = await resposta.json()
 
@@ -83,7 +84,7 @@ function ProfissionaisClinica() {
 
 async function handleSolicitar(idProfissional: string) {
   try {
-    const resposta = await apiFetch("http://localhost:3000/vinculos/clinica", {
+    const resposta = await apiFetch(`${API_URL}/vinculos/clinica`, {
       method: "POST",
       body: JSON.stringify({ idProfissional: idProfissional }),
     })
@@ -102,7 +103,7 @@ async function handleSolicitar(idProfissional: string) {
 
 async function mudarSituacao(idVinculo: string, acao: "INATIVAR" | "REATIVAR") {
   try {
-    const resposta = await apiFetch(`http://localhost:3000/vinculos/clinica/${idVinculo}/situacao`, {
+    const resposta = await apiFetch(`${API_URL}/vinculos/clinica/${idVinculo}/situacao`, {
       method: "PATCH",
       body: JSON.stringify({ acao: acao }),
     })
@@ -123,7 +124,7 @@ setConfirmacao(null)   // <-- NOVO: fecha o modal
 
 async function recarregarProfissionais() {
   try {
-    const resposta = await apiFetch("http://localhost:3000/vinculos/clinica/meus-profissionais")
+    const resposta = await apiFetch(`${API_URL}/vinculos/clinica/meus-profissionais`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setProfissionais(Array.isArray(dados) ? dados : [])

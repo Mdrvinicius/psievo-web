@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { format, addDays, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -47,7 +48,7 @@ function Agenda() {
     async function carregarAgenda() {
       try {
         const resposta = await apiFetch(
-          "http://localhost:3000/agendamento/agenda",
+          `${API_URL}/agendamento/agenda`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -63,8 +64,8 @@ function Agenda() {
     try {
       // com filtro → só aquele dia; sem filtro → hoje pra frente
       const url = diaFiltro
-        ? `http://localhost:3000/agendamento/agenda?data=${diaFiltro}`
-        : "http://localhost:3000/agendamento/agenda";
+        ? `${API_URL}/agendamento/agenda?data=${diaFiltro}`
+        : `${API_URL}/agendamento/agenda`;
 
       const resposta = await apiFetch(url);
       if (!resposta.ok) return;
@@ -84,7 +85,7 @@ function Agenda() {
 
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/agendamento/${detalhe.id}/realizar`,
+        `${API_URL}/agendamento/${detalhe.id}/realizar`,
         {
           method: "PATCH",
         },
@@ -107,7 +108,7 @@ function Agenda() {
   async function marcarFalta() {
   if (!detalhe) return
   try {
-    const resposta = await apiFetch(`http://localhost:3000/agendamento/${detalhe.id}/faltar`, {
+    const resposta = await apiFetch(`${API_URL}/agendamento/${detalhe.id}/faltar`, {
       method: "PATCH",
     })
     if (!resposta.ok) {
@@ -126,7 +127,7 @@ function Agenda() {
 async function cancelarAtendimento() {
   if (!detalhe) return
   try {
-    const resposta = await apiFetch(`http://localhost:3000/agendamento/${detalhe.id}/cancelar`, {
+    const resposta = await apiFetch(`${API_URL}/agendamento/${detalhe.id}/cancelar`, {
       method: "PATCH",
     })
     if (!resposta.ok) {
@@ -148,7 +149,7 @@ async function carregarHorariosReag() {
     return
   }
   try {
-    const url = `http://localhost:3000/agendamento/meus-horarios?data=${dataReag}&ignorar=${detalhe.id}`
+    const url = `${API_URL}/agendamento/meus-horarios?data=${dataReag}&ignorar=${detalhe.id}`
     const resposta = await apiFetch(url)
     if (!resposta.ok) {
       setHorariosReag([])
@@ -175,7 +176,7 @@ async function confirmarReagendamento() {
   if (!detalhe || !horarioReagSel) return
 
   try {
-    const resposta = await apiFetch(`http://localhost:3000/agendamento/${detalhe.id}/reagendar`, {
+    const resposta = await apiFetch(`${API_URL}/agendamento/${detalhe.id}/reagendar`, {
       method: "PATCH",
       body: JSON.stringify({
         data: dataReag,

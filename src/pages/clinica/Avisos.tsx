@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import SidebarClinica from "@/components/SidebarClinica";
 import TopbarClinica from "@/components/TopbarClinica";
@@ -36,7 +37,7 @@ function Avisos() {
   // lista de avisos (função reutilizável)
   async function carregarAvisos() {
     try {
-      const resposta = await apiFetch("http://localhost:3000/clinica/avisos");
+      const resposta = await apiFetch(`${API_URL}/clinica/avisos`);
       if (!resposta.ok) return;
       const dados = await resposta.json();
       setAvisos(Array.isArray(dados) ? dados : []);
@@ -55,7 +56,7 @@ function Avisos() {
     }
 
     try {
-      const resposta = await apiFetch("http://localhost:3000/clinica/avisos", {
+      const resposta = await apiFetch(`${API_URL}/clinica/avisos`, {
         method: "POST",
         body: JSON.stringify({ titulo: titulo, conteudo: conteudo }),
       });
@@ -83,7 +84,7 @@ function Avisos() {
     }
 
     try {
-      const resposta = await apiFetch(`http://localhost:3000/clinica/avisos/${editando.id}`, {
+      const resposta = await apiFetch(`${API_URL}/clinica/avisos/${editando.id}`, {
         method: "PATCH",
         body: JSON.stringify({ titulo: editTitulo, conteudo: editConteudo }),
       });
@@ -103,7 +104,7 @@ function Avisos() {
   async function removerAviso() {
     if (!confirmarRemocao) return;
     try {
-      const resposta = await apiFetch(`http://localhost:3000/clinica/avisos/${confirmarRemocao.id}`, {
+      const resposta = await apiFetch(`${API_URL}/clinica/avisos/${confirmarRemocao.id}`, {
         method: "DELETE",
       });
       if (!resposta.ok) {

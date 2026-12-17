@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { format, differenceInYears } from "date-fns";
@@ -51,7 +52,7 @@ function ProntuarioDetalhe() {
   async function carregarProntuario() {
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/prontuarios/${idPaciente}`,
+        `${API_URL}/prontuarios/${idPaciente}`,
       );
       if (!resposta.ok) return;
       const dados = await resposta.json();
@@ -105,7 +106,7 @@ function ProntuarioDetalhe() {
 
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/prontuarios/evolucoes/${evolucaoAberta.id}`,
+        `${API_URL}/prontuarios/evolucoes/${evolucaoAberta.id}`,
         {
           method: "PATCH",
           body: JSON.stringify({ conteudo: textoEdicao }),

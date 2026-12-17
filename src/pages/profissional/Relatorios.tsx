@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { format, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -75,7 +76,7 @@ function Relatorios() {
     async function carregarFinanceiro() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/relatorios/financeiro?mes=${mes}`,
+          `${API_URL}/relatorios/financeiro?mes=${mes}`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -109,7 +110,7 @@ function Relatorios() {
     async function carregarAtendimento() {
       try {
         const resposta = await apiFetch(
-          `http://localhost:3000/relatorios/atendimento?mes=${mes}`,
+          `${API_URL}/relatorios/atendimento?mes=${mes}`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -126,7 +127,7 @@ function Relatorios() {
   const tipo = aba === "financeiro" ? "financeiro" : "atendimento"
 
   try {
-    const resposta = await apiFetch(`http://localhost:3000/relatorios/${tipo}/pdf?mes=${mes}`)
+    const resposta = await apiFetch(`${API_URL}/relatorios/${tipo}/pdf?mes=${mes}`)
     if (!resposta.ok) {
       toast.error("Não foi possível gerar o PDF.")
       return

@@ -1,3 +1,4 @@
+import { API_URL } from "./api"
 import { jwtDecode } from "jwt-decode"   
 
 const CHAVE_TOKEN = "token"
@@ -72,7 +73,7 @@ export type Usuario = {
 // <-- NOVO: busca os dados do usuário logado no back
 export async function pegarUsuario(): Promise<Usuario | null> {
   try {
-    const resposta = await apiFetch("http://localhost:3000/auth/me")
+    const resposta = await apiFetch(`${API_URL}/auth/me`)
     if (!resposta.ok) return null
     return await resposta.json()
   } catch {

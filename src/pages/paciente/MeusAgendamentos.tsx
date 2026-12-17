@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { format, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -56,8 +57,8 @@ function MeusAgendamentos() {
     try {
       const url =
         aba === "historico"
-          ? "http://localhost:3000/agendamento/meus?aba=HISTORICO"
-          : "http://localhost:3000/agendamento/meus";
+          ? `${API_URL}/agendamento/meus?aba=HISTORICO`
+          : `${API_URL}/agendamento/meus`;
 
       const resposta = await apiFetch(url);
       if (!resposta.ok) return;
@@ -83,7 +84,7 @@ function MeusAgendamentos() {
     if (!detalhe) return;
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/agendamento/${detalhe.id}/solicitar-cancelamento`,
+        `${API_URL}/agendamento/${detalhe.id}/solicitar-cancelamento`,
         {
           method: "POST",
         },
@@ -121,7 +122,7 @@ function MeusAgendamentos() {
     }
     try {
       // mesmo esquema do agendar: idClinica só se a consulta for de clínica
-      let url = `http://localhost:3000/agendamento/horarios?idProfissional=${detalhe.id_profissional}&data=${dataReag}`;
+      let url = `${API_URL}/agendamento/horarios?idProfissional=${detalhe.id_profissional}&data=${dataReag}`;
       if (detalhe.id_clinica) {
         url += `&idClinica=${detalhe.id_clinica}`;
       }
@@ -147,7 +148,7 @@ function MeusAgendamentos() {
     if (!detalhe || !horarioReagSel) return;
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/agendamento/${detalhe.id}/solicitar-reagendamento`,
+        `${API_URL}/agendamento/${detalhe.id}/solicitar-reagendamento`,
         {
           method: "POST",
           body: JSON.stringify({

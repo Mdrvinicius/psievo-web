@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { salvarToken, pegarPapel } from "@/lib/auth"; // <-- NOVO
@@ -22,7 +23,7 @@ function Login() {
   async function handleLogin() {
     setErro("");
     try {
-      const resposta = await fetch("http://localhost:3000/auth/login", {
+      const resposta = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email, senha: senha }),

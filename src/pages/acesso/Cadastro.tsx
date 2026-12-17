@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 
@@ -42,7 +43,7 @@ async function handleCadastro() {
   let corpo = {}
 
   if (tipo === "clinica") {
-    url = "http://localhost:3000/auth/cadastro/clinica"
+    url = `${API_URL}/auth/cadastro/clinica`
     corpo = {
       nome: nome,
       email: email,
@@ -54,7 +55,7 @@ async function handleCadastro() {
   }
 
   if (tipo === "profissional") {
-    url = "http://localhost:3000/auth/cadastro/profissional"
+    url = `${API_URL}/auth/cadastro/profissional`
     corpo = {
       nome: nome,
       email: email,
@@ -68,7 +69,7 @@ async function handleCadastro() {
   }
 
   if (tipo === "paciente") {
-    url = "http://localhost:3000/auth/cadastro/paciente"
+    url = `${API_URL}/auth/cadastro/paciente`
     corpo = {
       nome: nome,
       email: email,

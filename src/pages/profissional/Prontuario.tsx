@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { format } from "date-fns"
@@ -37,7 +38,7 @@ function Prontuario() {
   // busca dos prontuários (função reutilizável)
   async function carregarLista() {
     try {
-      let url = "http://localhost:3000/prontuarios"
+      let url = `${API_URL}/prontuarios`
 
       if (termo.trim() !== "") {
         url += `?busca=${termo.trim()}`

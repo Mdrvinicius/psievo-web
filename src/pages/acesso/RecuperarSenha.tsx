@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import {Link} from "react-router"
 import { useState} from "react";
 
@@ -8,7 +9,7 @@ function RecuperarSenha() {
 
    async function handleEnviar() {
     try {
-      await fetch("http://localhost:3000/auth/recuperar-senha", {
+      await fetch(`${API_URL}/auth/recuperar-senha`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email }),

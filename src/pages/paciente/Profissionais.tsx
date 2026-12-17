@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { Link } from "react-router"
 import { useState, useEffect } from "react"
 import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth"
@@ -74,7 +75,7 @@ const [minhasClinicas, setMinhasClinicas] = useState<MinhaClinica[]>([])
 
   async function carregarMeus() {
   try {
-    const resposta = await apiFetch("http://localhost:3000/vinculos/meus-profissionais")
+    const resposta = await apiFetch(`${API_URL}/vinculos/meus-profissionais`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setMeusProfissionais(Array.isArray(dados) ? dados : [])
@@ -89,7 +90,7 @@ useEffect(() => {
 
   async function carregarMinhasClinicas() {
   try {
-    const resposta = await apiFetch("http://localhost:3000/clinica/minhas")
+    const resposta = await apiFetch(`${API_URL}/clinica/minhas`)
     if (!resposta.ok) return
     const dados = await resposta.json()
     setMinhasClinicas(Array.isArray(dados) ? dados : [])
@@ -114,7 +115,7 @@ useEffect(() => {
       const ehCodigo = /^\d+$/.test(termo.trim())
       const query = ehCodigo ? `codigo=${termo.trim()}` : `nome=${termo.trim()}`
 
-      const resposta = await apiFetch(`http://localhost:3000/profissionais?${query}`)
+      const resposta = await apiFetch(`${API_URL}/profissionais?${query}`)
 
       if (!resposta.ok) {
         setErro("Não foi possível buscar. Faça login novamente.")
@@ -131,7 +132,7 @@ useEffect(() => {
 
   async function handleSolicitar(idProfissional: string) {
     try {
-      const resposta = await apiFetch("http://localhost:3000/vinculos", {
+      const resposta = await apiFetch(`${API_URL}/vinculos`, {
         method: "POST",
         body: JSON.stringify({ idProfissional: idProfissional }),
       })
@@ -161,7 +162,7 @@ useEffect(() => {
     const ehCodigo = /^\d+$/.test(termoClinica.trim())
     const query = ehCodigo ? `codigo=${termoClinica.trim()}` : `nome=${termoClinica.trim()}`
 
-    const resposta = await apiFetch(`http://localhost:3000/clinica/buscar?${query}`)
+    const resposta = await apiFetch(`${API_URL}/clinica/buscar?${query}`)
 
     if (!resposta.ok) {
       setErroClinica("Não foi possível buscar. Faça login novamente.")
@@ -178,7 +179,7 @@ useEffect(() => {
 
 async function handleSolicitarClinica(idClinica: string) {
   try {
-    const resposta = await apiFetch("http://localhost:3000/clinica/solicitar-vinculo", {
+    const resposta = await apiFetch(`${API_URL}/clinica/solicitar-vinculo`, {
       method: "POST",
       body: JSON.stringify({ idClinica: idClinica }),
     })

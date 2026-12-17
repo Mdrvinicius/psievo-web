@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { format } from "date-fns"
@@ -48,7 +49,7 @@ function Pacientes() {
   // busca dos pacientes (função reutilizável)
   async function carregarPacientes() {
     try {
-      let url = "http://localhost:3000/profissionais/pacientes"
+      let url = `${API_URL}/profissionais/pacientes`
 
       if (termo.trim() !== "") {
         url += `?busca=${termo.trim()}`
@@ -88,7 +89,7 @@ function Pacientes() {
     }
 
     try {
-      const resposta = await apiFetch("http://localhost:3000/profissionais/pacientes", {
+      const resposta = await apiFetch(`${API_URL}/profissionais/pacientes`, {
         method: "POST",
         body: JSON.stringify({
           nome: novoNome,

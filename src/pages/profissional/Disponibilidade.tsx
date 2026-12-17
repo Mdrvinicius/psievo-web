@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { format, startOfWeek, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -69,7 +70,7 @@ function Disponibilidade() {
       try {
         const inicioStr = format(inicioSemana, "yyyy-MM-dd");
         const resposta = await apiFetch(
-          `http://localhost:3000/disponibilidade/grade?inicio=${inicioStr}`,
+          `${API_URL}/disponibilidade/grade?inicio=${inicioStr}`,
         );
         if (!resposta.ok) return;
         const dados = await resposta.json();
@@ -145,7 +146,7 @@ function Disponibilidade() {
     }
 
     try {
-      const resposta = await apiFetch("http://localhost:3000/disponibilidade", {
+      const resposta = await apiFetch(`${API_URL}/disponibilidade`, {
         method: "POST",
         body: JSON.stringify(corpo),
       });
@@ -171,7 +172,7 @@ function Disponibilidade() {
 
     try {
       const resposta = await apiFetch(
-        "http://localhost:3000/disponibilidade/slot",
+        `${API_URL}/disponibilidade/slot`,
         {
           method: "PATCH",
           body: JSON.stringify({
@@ -205,7 +206,7 @@ function Disponibilidade() {
 
   try {
     const resposta = await apiFetch(
-      `http://localhost:3000/agendamento/${slotEdit.bloco.id_agendamento}/responder`,
+      `${API_URL}/agendamento/${slotEdit.bloco.id_agendamento}/responder`,
       {
         method: "PATCH",
         body: JSON.stringify({ acao: "CONFIRMAR" }),

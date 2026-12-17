@@ -1,3 +1,4 @@
+import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react";
 import { Link } from "react-router"
 import { format } from "date-fns";
@@ -52,8 +53,8 @@ function Pacientes() {
         // aba "desvinculados" manda ?status=ENCERRADO; "ativos" não manda nada
         const url =
           aba === "desvinculados"
-            ? "http://localhost:3000/clinica/pacientes?status=ENCERRADO"
-            : "http://localhost:3000/clinica/pacientes";
+            ? `${API_URL}/clinica/pacientes?status=ENCERRADO`
+            : `${API_URL}/clinica/pacientes`;
 
         const resposta = await apiFetch(url);
         if (!resposta.ok) return;
@@ -68,7 +69,7 @@ function Pacientes() {
 
   async function carregarPacientes() {
     try {
-      let url = "http://localhost:3000/clinica/pacientes";
+      let url = `${API_URL}/clinica/pacientes`;
 
       if (termo.trim() !== "") {
         // busca por texto: ignora o filtro de aba, procura em todos os status
@@ -97,7 +98,7 @@ function Pacientes() {
   async function carregarSolicitacoes() {
     try {
       const resposta = await apiFetch(
-        "http://localhost:3000/clinica/solicitacoes",
+        `${API_URL}/clinica/solicitacoes`,
       );
       if (!resposta.ok) return;
       const dados = await resposta.json();
@@ -114,7 +115,7 @@ function Pacientes() {
   async function responderSolicitacao(id: string, acao: "ACEITAR" | "RECUSAR") {
     try {
       const resposta = await apiFetch(
-        `http://localhost:3000/clinica/solicitacoes/${id}`,
+        `${API_URL}/clinica/solicitacoes/${id}`,
         {
           method: "PATCH",
           body: JSON.stringify({ acao: acao }),
