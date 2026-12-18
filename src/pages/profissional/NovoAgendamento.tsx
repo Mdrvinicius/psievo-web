@@ -177,7 +177,7 @@ function NovoAgendamento() {
                         <button
                           key={s.hora_inicio}
                           type="button"
-                          onClick={() => setSlotSel({ hora_inicio: s.hora_inicio, hora_fim: s.hora_fim })}
+                          onClick={() => setSlotSel(s)}
                           className={`rounded-lg border px-3 py-2 text-sm ${
                             sel
                               ? "border-azure bg-azure text-white"
