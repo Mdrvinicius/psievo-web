@@ -143,7 +143,7 @@ useEffect(() => {
     <div className="flex min-h-svh bg-appbg">
       <SidebarClinica />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopbarClinica nomeClinica={nomeClinica} />
 
         <main className="flex flex-1 flex-col gap-6 p-6">

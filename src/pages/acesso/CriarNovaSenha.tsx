@@ -1,4 +1,5 @@
 import { API_URL } from "../../lib/api"
+import Logo from "@/components/Logo";
 import { Link, useSearchParams, useNavigate } from "react-router"
 import { useState } from "react"
 
@@ -46,10 +47,9 @@ function CriarNovaSenha() {
   return (
     <div className="flex min-h-svh items-center justify-center bg-appbg">
       <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
-        <h1 className="text-center text-2xl font-bold">
-          <span className="text-azure">Psi</span>
-          <span className="text-muted">Evo</span>
-        </h1>
+        <div className="flex justify-center">
+          <Logo className="h-12 w-auto" />
+        </div>
         <p className="mt-2 text-center text-lg font-semibold text-ink">Criar nova senha</p>
         <p className="mt-2 text-center text-sm text-muted">
           Olá, Maria. Defina a sua nova senha de acesso.

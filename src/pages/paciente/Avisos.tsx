@@ -91,7 +91,7 @@ function Avisos() {
     <div className="flex min-h-svh bg-appbg">
       <SidebarPaciente />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopbarPaciente nome={nome} cargo={cargo} />
 
         <main className="flex flex-1 flex-col gap-6 p-6">

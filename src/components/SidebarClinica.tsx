@@ -1,11 +1,19 @@
 import { Link, useLocation, useNavigate } from "react-router"
-import { Home, Users, UserRound, ClipboardList, BarChart3, Megaphone, Settings, LogOut } from "lucide-react"
+import Logo from "@/components/Logo";
+import { useEffect } from "react" // <-- NOVO
+import { Home, Users, UserRound, ClipboardList, BarChart3, Megaphone, Settings, LogOut, X } from "lucide-react" // <-- MUDOU (adicionado X)
 import { removerToken } from "@/lib/auth"
+import { useMenuMobile } from "@/lib/menu-mobile" // <-- NOVO
 
 function SidebarClinica() {
   const location = useLocation()
   const atual = location.pathname
   const navigate = useNavigate()
+  const { aberto, fechar } = useMenuMobile() // <-- NOVO
+
+  useEffect(() => { // <-- NOVO
+    fechar()
+  }, [atual, fechar])
 
   function sair() {
     removerToken()
@@ -19,13 +27,10 @@ function SidebarClinica() {
       : `${base} text-ink hover:bg-appbg`
   }
 
-  return (
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-white md:flex">
+  const conteudo = ( // <-- NOVO (bloco inteiro)
+    <>
       <div className="border-b border-line p-6">
-        <h1 className="text-xl font-bold">
-          <span className="text-azure">Psi</span>
-          <span className="text-navy">Evo</span>
-        </h1>
+        <Logo className="h-10 w-auto" />
         <p className="mt-1 text-xs text-muted">Evolução que transforma</p>
       </div>
 
@@ -38,7 +43,6 @@ function SidebarClinica() {
           <Users className="h-5 w-5" />
           Profissionais
         </Link>
-          
         <Link to="/clinica/pacientes" className={classeLink("/clinica/pacientes")}>
           <UserRound className="h-5 w-5" />
           Pacientes
@@ -71,7 +75,31 @@ function SidebarClinica() {
           Sair
         </button>
       </div>
-    </aside>
+    </>
+  )
+
+  return (
+    <>
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-white md:flex">
+        {conteudo}
+      </aside>
+
+      {aberto && ( // <-- NOVO (bloco inteiro)
+        <div className="fixed inset-0 z-40 md:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={fechar} />
+          <aside className="absolute left-0 top-0 flex h-full w-64 flex-col border-r border-line bg-white">
+            <button
+              type="button"
+              onClick={fechar}
+              className="absolute right-3 top-3 rounded-lg p-2 text-ink hover:bg-appbg"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            {conteudo}
+          </aside>
+        </div>
+      )}
+    </>
   )
 }
 

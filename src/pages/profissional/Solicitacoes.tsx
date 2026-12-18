@@ -1,14 +1,13 @@
 import { API_URL } from "../../lib/api"
 import { useState, useEffect } from "react"
-import { Link } from "react-router"
-import { Menu, Bell, User } from "lucide-react"
+import { User } from "lucide-react"
 import SidebarProfissional from "@/components/SidebarProfissional"
-import { apiFetch } from "@/lib/auth"
+import TopbarProfissional from "@/components/TopbarProfissional"
+import { apiFetch, pegarUsuario, cargoExibido } from "@/lib/auth"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
-import StatusTag from "@/components/StatusTag" 
-
+import StatusTag from "@/components/StatusTag"
 
 type SolicitacaoVinculo = {
   id: string
@@ -17,7 +16,7 @@ type SolicitacaoVinculo = {
   origem: "paciente" | "clinica"
 }
 
-type AgendamentoPendente = {   // <-- NOVO
+type AgendamentoPendente = {
   id: string
   data: string
   hora_inicio: string
@@ -25,9 +24,9 @@ type AgendamentoPendente = {   // <-- NOVO
   nome_paciente: string
 }
 
-type SolicitacaoAgendamento = {   // <-- NOVO
+type SolicitacaoAgendamento = {
   id: string
-  tipo: string                    // "REAGENDAMENTO" | "CANCELAMENTO"
+  tipo: string
   nova_data: string | null
   nova_hora_inicio: string | null
   nova_hora_fim: string | null
@@ -42,7 +41,21 @@ function Solicitacoes() {
   const [aba, setAba] = useState<"vinculos" | "agendamentos">("vinculos")
   const [vinculos, setVinculos] = useState<SolicitacaoVinculo[]>([])
   const [agendamentos, setAgendamentos] = useState<AgendamentoPendente[]>([])
-  const [solicitacoesAg, setSolicitacoesAg] = useState<SolicitacaoAgendamento[]>([]) 
+  const [solicitacoesAg, setSolicitacoesAg] = useState<SolicitacaoAgendamento[]>([])
+  const [nome, setNome] = useState("")
+  const [cargo, setCargo] = useState("")
+
+  // carrega o usuário logado pra mostrar no topo
+  useEffect(() => {
+    async function carregar() {
+      const usuario = await pegarUsuario()
+      if (usuario) {
+        setNome(usuario.nome)
+        setCargo(cargoExibido(usuario))
+      }
+    }
+    carregar()
+  }, [])
 
   useEffect(() => {
     async function carregarVinculos() {
@@ -83,132 +96,113 @@ function Solicitacoes() {
   }, [])
 
   async function responder(sol: SolicitacaoVinculo, acao: "ACEITAR" | "RECUSAR") {
-  // escolhe o endpoint conforme a origem
-  const url =
-    sol.origem === "clinica"
-      ? `${API_URL}/vinculos/clinica/${sol.id}/responder`
-      : `${API_URL}/vinculos/${sol.id}/responder`
+    const url =
+      sol.origem === "clinica"
+        ? `${API_URL}/vinculos/clinica/${sol.id}/responder`
+        : `${API_URL}/vinculos/${sol.id}/responder`
 
-  try {
-    const resposta = await apiFetch(url, {
-      method: "PATCH",
-      body: JSON.stringify({ acao: acao }),
-    })
+    try {
+      const resposta = await apiFetch(url, {
+        method: "PATCH",
+        body: JSON.stringify({ acao: acao }),
+      })
 
-    if (!resposta.ok) {
-      const dados = await resposta.json()
-      toast.error(dados.message || "Não foi possível responder.")
-      return
+      if (!resposta.ok) {
+        const dados = await resposta.json()
+        toast.error(dados.message || "Não foi possível responder.")
+        return
+      }
+
+      setVinculos((atual) => atual.filter((item) => item.id !== sol.id))
+
+      toast.success(acao === "ACEITAR" ? "Vínculo aceito!" : "Solicitação recusada.")
+    } catch {
+      toast.error("Não foi possível conectar ao servidor.")
     }
-
-    // tira a solicitação respondida da lista
-    setVinculos((atual) => atual.filter((item) => item.id !== sol.id))
-
-    toast.success(acao === "ACEITAR" ? "Vínculo aceito!" : "Solicitação recusada.")
-  } catch {
-    toast.error("Não foi possível conectar ao servidor.")
   }
-}
 
-
-async function carregarAgendamentos() {
-  try {
-    const resposta = await apiFetch(`${API_URL}/agendamento/pendentes`)
-    if (!resposta.ok) return
-    const dados = await resposta.json()
-    setAgendamentos(Array.isArray(dados) ? dados : [])
-  } catch {
-    // falhou: deixa vazio
-  }
-}
-
-useEffect(() => {
-  carregarAgendamentos()
-}, [])
-
-async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
-  try {
-    const resposta = await apiFetch(`${API_URL}/agendamento/${id}/responder`, {
-      method: "PATCH",
-      body: JSON.stringify({ acao: acao }),
-    })
-
-    if (!resposta.ok) {
+  async function carregarAgendamentos() {
+    try {
+      const resposta = await apiFetch(`${API_URL}/agendamento/pendentes`)
+      if (!resposta.ok) return
       const dados = await resposta.json()
-      toast.error(dados.message || "Não foi possível responder.")
-      return
+      setAgendamentos(Array.isArray(dados) ? dados : [])
+    } catch {
+      // falhou: deixa vazio
     }
-
-    toast.success(acao === "CONFIRMAR" ? "Agendamento confirmado!" : "Agendamento recusado.")
-    carregarAgendamentos()   // recarrega: o item respondido some dos pendentes
-  } catch {
-    toast.error("Não foi possível conectar ao servidor.")
   }
-}
 
-async function carregarSolicitacoesAg() {
-  try {
-    const resposta = await apiFetch(`${API_URL}/agendamento/solicitacoes`)
-    if (!resposta.ok) return
-    const dados = await resposta.json()
-    setSolicitacoesAg(Array.isArray(dados) ? dados : [])
-  } catch {
-    // falhou: deixa vazio
+  useEffect(() => {
+    carregarAgendamentos()
+  }, [])
+
+  async function responderAgendamento(id: string, acao: "CONFIRMAR" | "RECUSAR") {
+    try {
+      const resposta = await apiFetch(`${API_URL}/agendamento/${id}/responder`, {
+        method: "PATCH",
+        body: JSON.stringify({ acao: acao }),
+      })
+
+      if (!resposta.ok) {
+        const dados = await resposta.json()
+        toast.error(dados.message || "Não foi possível responder.")
+        return
+      }
+
+      toast.success(acao === "CONFIRMAR" ? "Agendamento confirmado!" : "Agendamento recusado.")
+      carregarAgendamentos()
+    } catch {
+      toast.error("Não foi possível conectar ao servidor.")
+    }
   }
-}
-useEffect(() => {
-  carregarSolicitacoesAg()
-}, [])
 
-async function responderSolicitacaoAg(id: string, acao: "ACEITAR" | "RECUSAR") {
-  try {
-    const resposta = await apiFetch(`${API_URL}/agendamento/solicitacoes/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ acao: acao }),
-    })
-    if (!resposta.ok) {
+  async function carregarSolicitacoesAg() {
+    try {
+      const resposta = await apiFetch(`${API_URL}/agendamento/solicitacoes`)
+      if (!resposta.ok) return
       const dados = await resposta.json()
-      toast.error(dados.message || "Não foi possível responder.")
-      return
+      setSolicitacoesAg(Array.isArray(dados) ? dados : [])
+    } catch {
+      // falhou: deixa vazio
     }
-    toast.success(acao === "ACEITAR" ? "Solicitação aceita!" : "Solicitação recusada.")
-    carregarSolicitacoesAg()   // recarrega: a respondida some
-    carregarAgendamentos()     // recarrega os pendentes também (um aceite pode mexer na agenda)
-  } catch {
-    toast.error("Não foi possível conectar ao servidor.")
   }
-}
+  useEffect(() => {
+    carregarSolicitacoesAg()
+  }, [])
 
-function formatarData(valor: string | null): string {
-  if (!valor) return "—"
-  const somenteData = valor.split(" ")[0].split("T")[0]
-  const d = new Date(somenteData + "T00:00:00")
-  if (isNaN(d.getTime())) return "—"
-  return format(d, "dd/MM/yyyy", { locale: ptBR })
-}
+  async function responderSolicitacaoAg(id: string, acao: "ACEITAR" | "RECUSAR") {
+    try {
+      const resposta = await apiFetch(`${API_URL}/agendamento/solicitacoes/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ acao: acao }),
+      })
+      if (!resposta.ok) {
+        const dados = await resposta.json()
+        toast.error(dados.message || "Não foi possível responder.")
+        return
+      }
+      toast.success(acao === "ACEITAR" ? "Solicitação aceita!" : "Solicitação recusada.")
+      carregarSolicitacoesAg()
+      carregarAgendamentos()
+    } catch {
+      toast.error("Não foi possível conectar ao servidor.")
+    }
+  }
+
+  function formatarData(valor: string | null): string {
+    if (!valor) return "—"
+    const somenteData = valor.split(" ")[0].split("T")[0]
+    const d = new Date(somenteData + "T00:00:00")
+    if (isNaN(d.getTime())) return "—"
+    return format(d, "dd/MM/yyyy", { locale: ptBR })
+  }
 
   return (
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
 
-      <div className="flex flex-1 flex-col">
-        {/* Topo */}
-        <header className="flex items-center justify-between border-b border-line bg-white px-4 py-3">
-          <div className="flex items-center gap-3">
-            <button type="button" className="rounded-lg p-2 text-ink hover:bg-appbg md:hidden">
-              <Menu className="h-5 w-5" />
-            </button>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link to="/profissional/avisos" className="rounded-lg p-2 text-ink hover:bg-appbg">
-              <Bell className="h-5 w-5" />
-            </Link>
-            <div className="text-right">
-              <p className="text-sm font-medium text-ink">César Vinícius</p>
-              <p className="text-xs text-muted">Psicólogo</p>
-            </div>
-          </div>
-        </header>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopbarProfissional nome={nome} cargo={cargo} />
 
         {/* Conteúdo */}
         <main className="flex flex-1 flex-col gap-6 p-6">
@@ -221,7 +215,6 @@ function formatarData(valor: string | null): string {
           <div className="flex gap-2 border-b border-line">
             <button
               type="button"
-              
               onClick={() => setAba("vinculos")}
               className={`px-4 py-2 text-sm font-medium ${
                 aba === "vinculos"
@@ -263,7 +256,7 @@ function formatarData(valor: string | null): string {
                         <div>
                           <p className="text-sm font-bold text-ink">{sol.nome}</p>
                           <p className="text-xs text-muted">
-                            {sol.origem === "clinica" ? "Clínica" : "Paciente"} · Solicitado em {sol.data}
+                            {sol.origem === "clinica" ? "Clínica" : "Paciente"} · Solicitado em {formatarData(sol.data)}
                           </p>
                         </div>
                       </div>
@@ -292,92 +285,92 @@ function formatarData(valor: string | null): string {
           )}
 
           {aba === "agendamentos" && (
-  <div className="rounded-xl border border-line bg-white p-5">
-    {agendamentos.length === 0 ? (
-      <p className="text-sm text-muted">Nenhum agendamento pendente.</p>
-    ) : (
-      <div className="flex flex-col gap-3">
-        {agendamentos.map((ag) => (
-          <div
-            key={ag.id}
-            className="flex items-center justify-between rounded-lg border border-line px-4 py-3"
-          >
-            <div>
-              <p className="text-sm font-bold text-ink">{ag.nome_paciente}</p>
-              <p className="text-xs text-muted">
-                {format(new Date(ag.data + "T00:00:00"), "EEEE, dd/MM/yyyy", { locale: ptBR })} · {ag.hora_inicio}
-              </p>
+            <div className="rounded-xl border border-line bg-white p-5">
+              {agendamentos.length === 0 ? (
+                <p className="text-sm text-muted">Nenhum agendamento pendente.</p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {agendamentos.map((ag) => (
+                    <div
+                      key={ag.id}
+                      className="flex items-center justify-between rounded-lg border border-line px-4 py-3"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-ink">{ag.nome_paciente}</p>
+                        <p className="text-xs text-muted">
+                          {format(new Date(ag.data + "T00:00:00"), "EEEE, dd/MM/yyyy", { locale: ptBR })} · {ag.hora_inicio}
+                        </p>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => responderAgendamento(ag.id, "CONFIRMAR")}
+                          className="rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                        >
+                          Confirmar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => responderAgendamento(ag.id, "RECUSAR")}
+                          className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-appbg"
+                        >
+                          Recusar
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Solicitações de reagendamento/cancelamento */}
+              {solicitacoesAg.length > 0 && (
+                <div className="mt-6 flex flex-col gap-3">
+                  <h4 className="text-sm font-bold text-ink">Solicitações de alteração</h4>
+
+                  {solicitacoesAg.map((sol) => (
+                    <div key={sol.id} className="rounded-lg border border-line p-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <StatusTag status={sol.tipo} />
+                            <p className="text-sm font-bold text-ink">{sol.nome_paciente}</p>
+                          </div>
+
+                          {sol.tipo === "REAGENDAMENTO" ? (
+                            <p className="mt-1 text-xs text-muted">
+                              De {formatarData(sol.data_atual)} às {sol.hora_atual} → para {formatarData(sol.nova_data)} às {sol.nova_hora_inicio}
+                            </p>
+                          ) : (
+                            <p className="mt-1 text-xs text-muted">
+                              Cancelar a consulta de {formatarData(sol.data_atual)} às {sol.hora_atual}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => responderSolicitacaoAg(sol.id, "ACEITAR")}
+                            className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
+                          >
+                            Aceitar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => responderSolicitacaoAg(sol.id, "RECUSAR")}
+                            className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-appbg"
+                          >
+                            Recusar
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => responderAgendamento(ag.id, "CONFIRMAR")}
-                className="rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-              >
-                Confirmar
-              </button>
-              <button
-                type="button"
-                onClick={() => responderAgendamento(ag.id, "RECUSAR")}
-                className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-appbg"
-              >
-                Recusar
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    )}
-    {/* Solicitações de reagendamento/cancelamento */}
-{solicitacoesAg.length > 0 && (
-  <div className="mt-6 flex flex-col gap-3">
-    <h4 className="text-sm font-bold text-ink">Solicitações de alteração</h4>
-
-    {solicitacoesAg.map((sol) => (
-      <div key={sol.id} className="rounded-lg border border-line p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <StatusTag status={sol.tipo} />
-              <p className="text-sm font-bold text-ink">{sol.nome_paciente}</p>
-            </div>
-
-            {sol.tipo === "REAGENDAMENTO" ? (
-              <p className="mt-1 text-xs text-muted">
-                De {formatarData(sol.data_atual)} às {sol.hora_atual} → para {formatarData(sol.nova_data)} às {sol.nova_hora_inicio}
-              </p>
-            ) : (
-              <p className="mt-1 text-xs text-muted">
-                Cancelar a consulta de {formatarData(sol.data_atual)} às {sol.hora_atual}
-              </p>
-            )}
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => responderSolicitacaoAg(sol.id, "ACEITAR")}
-              className="rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
-            >
-              Aceitar
-            </button>
-            <button
-              type="button"
-              onClick={() => responderSolicitacaoAg(sol.id, "RECUSAR")}
-              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-appbg"
-            >
-              Recusar
-            </button>
-          </div>
-        </div>
-      </div>
-    ))}
-  </div>
-)}
-  </div>
-  
-)}
+          )}
         </main>
       </div>
     </div>

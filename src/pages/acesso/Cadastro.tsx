@@ -1,4 +1,5 @@
 import { API_URL } from "../../lib/api"
+import Logo from "@/components/Logo";
 import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 
@@ -110,10 +111,9 @@ async function handleCadastro() {
     return (
         <div className="flex min-h-svh items-center justify-center bg-appbg py-10">
             <div className="w-full max-w-xl rounded-xl bg-white p-8 shadow-md">
-                <h1 className="text-center text-2xl font-bold">
-                    <span className="text-azure">Psi</span>
-                    <span className="text-muted">Evo</span>
-                </h1>
+                <div className="flex justify-center">
+                    <Logo className="h-12 w-auto" />
+                </div>
                 <p className="mt-1 text-center text-lg font-semibold text-ink">Criar conta</p>
 
                 <div className="mt-6">

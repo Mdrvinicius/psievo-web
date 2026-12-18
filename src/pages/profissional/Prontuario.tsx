@@ -76,7 +76,7 @@ function Prontuario() {
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopbarProfissional nome={nome} cargo={cargo} />
 
         <main className="flex flex-1 flex-col gap-6 p-6">
@@ -132,8 +132,8 @@ function Prontuario() {
                 <thead className="border-b border-line text-muted">
                   <tr>
                     <th className="px-5 py-3 font-medium">Nome</th>
-                    <th className="px-5 py-3 font-medium">Último registro</th>
-                    <th className="px-5 py-3 font-medium">Registros</th>
+                    <th className="hidden px-5 py-3 font-medium sm:table-cell">Último registro</th>
+                    <th className="hidden px-5 py-3 font-medium sm:table-cell">Registros</th>
                     <th className="px-5 py-3 text-right font-medium">Ações</th>
                   </tr>
                 </thead>
@@ -146,9 +146,9 @@ function Prontuario() {
                     lista.map((item) => (
                       <tr key={item.id_paciente} className="border-b border-line last:border-0">
                         <td className="px-5 py-3 font-medium text-ink">{item.nome}</td>
-                        <td className="px-5 py-3 text-ink">{formatarData(item.ultimo_registro)}</td>
-                        <td className="px-5 py-3 text-ink">{item.registros} registros</td>
-                        <td className="px-5 py-3 text-right">
+                        <td className="hidden px-5 py-3 text-ink sm:table-cell">{formatarData(item.ultimo_registro)}</td>
+                        <td className="hidden px-5 py-3 text-ink sm:table-cell">{item.registros} registros</td>
+                        <td className="whitespace-nowrap px-5 py-3 text-right">
                           <Link
                             to={`/profissional/prontuario/${item.id_paciente}`}
                             className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink hover:bg-appbg"

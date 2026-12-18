@@ -1,4 +1,5 @@
 import { API_URL } from "../../lib/api"
+import { Link } from "react-router"
 import { useState, useEffect } from "react";
 import { format, addDays, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -204,13 +205,22 @@ async function confirmarReagendamento() {
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopbarProfissional nome={nome} cargo={cargo} />
 
         <main className="flex flex-1 flex-col gap-6 p-6">
-          <div>
-            <h2 className="text-2xl font-bold text-ink">Agenda</h2>
-            <p className="mt-1 text-sm text-muted">Lista de consultas.</p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-ink">Agenda</h2>
+              <p className="mt-1 text-sm text-muted">Lista de consultas.</p>
+            </div>
+            <Link
+              to="/profissional/novo-agendamento"
+              className="flex items-center justify-center gap-2 rounded-lg bg-azure px-4 py-2 text-sm font-semibold text-white hover:bg-royal"
+            >
+              <Plus className="h-4 w-4" />
+              Novo agendamento
+            </Link>
           </div>
 
           <div className="rounded-xl border border-line bg-white p-5">

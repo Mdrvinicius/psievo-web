@@ -128,7 +128,7 @@ async function removerAviso() {
     <div className="flex min-h-svh bg-appbg">
       <SidebarProfissional />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopbarProfissional nome={nome} cargo={cargo} />
 
         <main className="flex flex-1 flex-col gap-6 p-6">

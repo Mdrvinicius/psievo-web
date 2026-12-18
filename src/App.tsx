@@ -32,6 +32,10 @@ import Acompanhamento from "@/pages/clinica/Acompanhamento"
 import RelatoriosClinica from "@/pages/clinica/Relatorios"
 import AvisosClinica from "@/pages/clinica/Avisos" 
 
+import ConfiguracoesPaciente from "@/pages/paciente/Configuracoes"
+import ConfiguracoesProfissional from "@/pages/profissional/Configuracoes"
+import NovoAgendamentoProfissional from "@/pages/profissional/NovoAgendamento"
+import ConfiguracoesClinica from "@/pages/clinica/Configuracoes"
 import Landing from "@/pages/acesso/landing/Landing"
 
 
@@ -78,6 +82,10 @@ function App() {
       <Route path="/clinica/acompanhamento" element={<RotaProtegida><Acompanhamento /></RotaProtegida>} />
       <Route path="/clinica/relatorios" element={<RotaProtegida><RelatoriosClinica /></RotaProtegida>} />
       <Route path="/clinica/avisos" element={<RotaProtegida><AvisosClinica /></RotaProtegida>} />
+      <Route path="/paciente/configuracoes" element={<RotaProtegida><ConfiguracoesPaciente /></RotaProtegida>} />
+      <Route path="/profissional/configuracoes" element={<RotaProtegida><ConfiguracoesProfissional /></RotaProtegida>} />
+      <Route path="/profissional/novo-agendamento" element={<RotaProtegida><NovoAgendamentoProfissional /></RotaProtegida>} />
+      <Route path="/clinica/configuracoes" element={<RotaProtegida><ConfiguracoesClinica /></RotaProtegida>} />
       
 
     </Routes>
